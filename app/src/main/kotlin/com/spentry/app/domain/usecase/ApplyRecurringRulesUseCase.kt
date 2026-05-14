@@ -1,0 +1,66 @@
+package com.spentry.app.domain.usecase
+
+import com.spentry.app.data.db.dao.RecurringDao
+import com.spentry.app.data.db.entity.RecurringRuleEntity
+import com.spentry.app.domain.model.RecurrenceFrequency
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.plus
+import kotlinx.datetime.todayIn
+import javax.inject.Inject
+
+class ApplyRecurringRulesUseCase @Inject constructor(
+    private val recurringDao: RecurringDao,
+    private val addTransaction: AddTransactionUseCase,
+) {
+    suspend operator fun invoke(asOf: LocalDate = todayLocal()): Int {
+        val due = recurringDao.getDueOn(asOf)
+        var materialized = 0
+        for (rule in due) {
+            var nextRun = rule.nextRunDate
+            var remaining = rule.occurrencesRemaining
+            var lastRun: LocalDate? = rule.lastRunDate
+            while (rule.active && nextRun <= asOf && (rule.endDate == null || nextRun <= rule.endDate) && (remaining == null || remaining > 0)) {
+                addTransaction(
+                    TransactionDraft(
+                        type = rule.type,
+                        amountMinor = rule.amountMinor,
+                        currencyCode = rule.currencyCode,
+                        accountId = rule.accountId,
+                        categoryId = rule.categoryId,
+                        transferToAccountId = rule.transferToAccountId,
+                        date = nextRun,
+                        notes = rule.notes,
+                        recurringRuleId = rule.id,
+                    )
+                )
+                materialized++
+                lastRun = nextRun
+                nextRun = advance(nextRun, rule.frequency, rule.interval)
+                if (remaining != null) remaining--
+            }
+            recurringDao.upsert(
+                rule.copy(
+                    nextRunDate = nextRun,
+                    lastRunDate = lastRun,
+                    occurrencesRemaining = remaining,
+                    active = rule.active && (remaining == null || remaining > 0) && (rule.endDate == null || nextRun <= rule.endDate),
+                )
+            )
+        }
+        return materialized
+    }
+
+    private fun advance(from: LocalDate, freq: RecurrenceFrequency, interval: Int): LocalDate {
+        val period = when (freq) {
+            RecurrenceFrequency.DAILY -> DatePeriod(days = interval)
+            RecurrenceFrequency.WEEKLY -> DatePeriod(days = 7 * interval)
+            RecurrenceFrequency.MONTHLY -> DatePeriod(months = interval)
+            RecurrenceFrequency.YEARLY -> DatePeriod(years = interval)
+        }
+        return from.plus(period)
+    }
+}
+
+internal fun todayLocal(): LocalDate = kotlinx.datetime.Clock.System.todayIn(TimeZone.currentSystemDefault())
