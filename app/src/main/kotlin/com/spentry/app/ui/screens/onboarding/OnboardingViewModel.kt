@@ -22,6 +22,7 @@ data class OnboardingUiState(
     val accountName: String = "Cash",
     val initialBalanceMinor: Long = 0L,
     val done: Boolean = false,
+    val error: String? = null,
 ) {
     val canFinish: Boolean get() = accountName.isNotBlank()
 }
@@ -52,18 +53,24 @@ class OnboardingViewModel @Inject constructor(
         val s = _state.value
         if (!s.canFinish) return
         viewModelScope.launch {
-            settings.setBaseCurrency(s.baseCurrency)
-            accountDao.upsert(
-                AccountEntity(
-                    name = s.accountName.trim(),
-                    icon = "Wallet",
-                    colorArgb = 0xFF7C5CFF.toInt(),
-                    currencyCode = s.baseCurrency,
-                    initialBalanceMinor = s.initialBalanceMinor,
+            runCatching {
+                accountDao.upsert(
+                    AccountEntity(
+                        name = s.accountName.trim(),
+                        icon = "Wallet",
+                        colorArgb = 0xFF7C5CFF.toInt(),
+                        currencyCode = s.baseCurrency,
+                        initialBalanceMinor = s.initialBalanceMinor,
+                    )
                 )
+                settings.setBaseCurrency(s.baseCurrency)
+                settings.setOnboardingComplete(true)
+            }.fold(
+                onSuccess = { _state.update { it.copy(done = true, error = null) } },
+                onFailure = { e -> _state.update { it.copy(error = e.message ?: "Couldn't finish setup") } },
             )
-            settings.setOnboardingComplete(true)
-            _state.update { it.copy(done = true) }
         }
     }
+
+    fun consumeError() = _state.update { it.copy(error = null) }
 }

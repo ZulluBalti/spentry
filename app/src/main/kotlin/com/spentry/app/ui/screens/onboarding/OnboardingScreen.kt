@@ -9,13 +9,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -38,6 +34,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.spentry.app.core.money.Money
+import com.spentry.app.ui.components.CurrencySelectorField
 import com.spentry.app.ui.components.GradientCard
 import com.spentry.app.ui.theme.SpentryGradients
 
@@ -72,17 +69,12 @@ fun OnboardingScreen(
         }
 
         Text("Pick your base currency", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold))
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            items(state.currencies, key = { it.code }) { c ->
-                AssistChip(
-                    onClick = { viewModel.setBaseCurrency(c.code) },
-                    label = { Text("${c.code} ${c.symbol}") },
-                    colors = if (state.baseCurrency == c.code)
-                        AssistChipDefaults.assistChipColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-                    else AssistChipDefaults.assistChipColors(),
-                )
-            }
-        }
+        CurrencySelectorField(
+            label = "Base currency",
+            selectedCode = state.baseCurrency,
+            currencies = state.currencies,
+            onSelect = viewModel::setBaseCurrency,
+        )
 
         Text("Create your first account", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold))
         Card(

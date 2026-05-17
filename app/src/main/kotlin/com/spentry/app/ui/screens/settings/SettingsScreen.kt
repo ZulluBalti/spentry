@@ -8,14 +8,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -33,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.spentry.app.domain.model.ThemeMode
+import com.spentry.app.ui.components.CurrencySelectorField
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -78,17 +75,12 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                items(state.currencies, key = { it.code }) { c ->
-                    AssistChip(
-                        onClick = { viewModel.setBaseCurrency(c.code) },
-                        label = { Text("${c.code} ${c.symbol}") },
-                        colors = if (state.baseCurrency == c.code)
-                            AssistChipDefaults.assistChipColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-                        else AssistChipDefaults.assistChipColors(),
-                    )
-                }
-            }
+            CurrencySelectorField(
+                label = "Base currency",
+                selectedCode = state.baseCurrency,
+                currencies = state.currencies,
+                onSelect = viewModel::setBaseCurrency,
+            )
 
             HorizontalDivider()
             Section("About")

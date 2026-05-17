@@ -51,6 +51,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.spentry.app.core.money.Money
+import com.spentry.app.core.money.toMajorString
+import com.spentry.app.ui.components.CurrencySelectorField
 import com.spentry.app.ui.components.IconAvatar
 import com.spentry.app.ui.icons.AvailableAccountIcons
 import com.spentry.app.ui.icons.PalettePresets
@@ -64,8 +66,8 @@ fun EditAccountScreen(
     viewModel: EditAccountViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var balanceField by remember(state.id, state.initialBalanceMinor) {
-        mutableStateOf(TextFieldValue((state.initialBalanceMinor / 100.0).toString()))
+    var balanceField by remember(state.id, state.initialBalanceMinor, state.currencyCode) {
+        mutableStateOf(TextFieldValue(Money(state.initialBalanceMinor, state.currencyCode).toMajorString()))
     }
 
     LaunchedEffect(state.saved) { if (state.saved) onSaved() }
@@ -146,16 +148,12 @@ fun EditAccountScreen(
                 }
             }
 
-            Text("Currency", style = MaterialTheme.typography.labelLarge)
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                items(state.currencies, key = { it.code }) { c ->
-                    AssistChip(
-                        onClick = { viewModel.setCurrency(c.code) },
-                        label = { Text(c.code) },
-                    )
-                }
-            }
-            Text("Selected: ${state.currencyCode}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            CurrencySelectorField(
+                label = "Currency",
+                selectedCode = state.currencyCode,
+                currencies = state.currencies,
+                onSelect = viewModel::setCurrency,
+            )
 
             OutlinedTextField(
                 value = balanceField,
