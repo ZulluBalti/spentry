@@ -36,13 +36,24 @@ import com.spentry.app.ui.screens.settings.SettingsScreen
 import com.spentry.app.ui.screens.transactions.TransactionsScreen
 
 @Composable
-fun SpentryNavHost(rootViewModel: SpentryRootViewModel = hiltViewModel()) {
+fun SpentryNavHost(
+    rootViewModel: SpentryRootViewModel = hiltViewModel(),
+    openAddTransactionRequested: Boolean = false,
+    onOpenAddTransactionConsumed: () -> Unit = {},
+) {
     val rootState by rootViewModel.state.collectAsStateWithLifecycle()
     val navController = rememberNavController()
 
     val startDestination = if (rootState.needsOnboarding == true) Routes.Onboarding else Routes.Home
 
     if (rootState.needsOnboarding == null) return // wait for settings to load
+
+    LaunchedEffect(openAddTransactionRequested, rootState.needsOnboarding) {
+        if (openAddTransactionRequested && rootState.needsOnboarding == false) {
+            navController.navigate(Routes.addTransaction())
+            onOpenAddTransactionConsumed()
+        }
+    }
 
     SpentryScaffold(navController = navController) { padding ->
         NavHost(

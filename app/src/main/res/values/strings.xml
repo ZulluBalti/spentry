@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Spentry</string>
+    <string name="widget_today_label">Spentry · Today</string>
+    <string name="widget_today_description">Today\'s spending at a glance, with a quick-add shortcut.</string>
 </resources>
