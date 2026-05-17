@@ -4,6 +4,7 @@ import com.spentry.app.core.money.Money
 import com.spentry.app.data.db.dao.FxRateDao
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.math.roundToLong
 
 @Singleton
 class CurrencyConverter @Inject constructor(
@@ -14,7 +15,7 @@ class CurrencyConverter @Inject constructor(
         val rate = fxRateDao.getRate(money.currencyCode, toCurrency)?.rate
             ?: fxRateDao.getRate(toCurrency, money.currencyCode)?.rate?.let { 1.0 / it }
             ?: return money // No rate known — return original, caller decides.
-        val converted = (money.amountMinor * rate).toLong()
+        val converted = (money.amountMinor * rate).roundToLong()
         return Money(converted, toCurrency)
     }
 

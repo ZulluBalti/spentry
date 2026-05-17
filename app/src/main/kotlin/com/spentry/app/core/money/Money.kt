@@ -1,5 +1,6 @@
 package com.spentry.app.core.money
 
+import java.util.Currency
 import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToLong
@@ -33,16 +34,37 @@ data class Money(
     companion object {
         fun zero(currencyCode: String) = Money(0L, currencyCode)
 
-        fun fromMajor(amount: Double, currencyCode: String, decimals: Int = 2): Money {
+        fun fromMajor(
+            amount: Double,
+            currencyCode: String,
+            decimals: Int = decimalsForCurrency(currencyCode),
+        ): Money? {
             val factor = 10.0.pow(decimals)
-            return Money((amount * factor).roundToLong(), currencyCode)
+            val scaled = amount * factor
+            // Reject overflow (Long.MAX_VALUE ~ 9.22e18).
+            if (!scaled.isFinite() || scaled >= Long.MAX_VALUE.toDouble() || scaled <= Long.MIN_VALUE.toDouble()) {
+                return null
+            }
+            return Money(scaled.roundToLong(), currencyCode)
         }
 
-        fun fromMajorString(amount: String, currencyCode: String, decimals: Int = 2): Money? {
+        fun fromMajorString(
+            amount: String,
+            currencyCode: String,
+            decimals: Int = decimalsForCurrency(currencyCode),
+        ): Money? {
             val parsed = amount.replace(",", ".").trim().toDoubleOrNull() ?: return null
             return fromMajor(parsed, currencyCode, decimals)
         }
     }
 }
 
-fun Money.toMajorDouble(decimals: Int = 2): Double = amountMinor / 10.0.pow(decimals)
+fun decimalsForCurrency(code: String): Int =
+    runCatching { Currency.getInstance(code).defaultFractionDigits.coerceAtLeast(0) }
+        .getOrDefault(2)
+
+fun Money.toMajorDouble(decimals: Int = decimalsForCurrency(currencyCode)): Double =
+    amountMinor / 10.0.pow(decimals)
+
+fun Money.toMajorString(decimals: Int = decimalsForCurrency(currencyCode)): String =
+    toMajorDouble(decimals).toString()

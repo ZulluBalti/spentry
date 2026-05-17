@@ -18,10 +18,17 @@ class ApplyRecurringRulesUseCase @Inject constructor(
         val due = recurringDao.getDueOn(asOf)
         var materialized = 0
         for (rule in due) {
+            if (!rule.active) continue
             var nextRun = rule.nextRunDate
             var remaining = rule.occurrencesRemaining
             var lastRun: LocalDate? = rule.lastRunDate
-            while (rule.active && nextRun <= asOf && (rule.endDate == null || nextRun <= rule.endDate) && (remaining == null || remaining > 0)) {
+            var perRule = 0
+            while (
+                nextRun <= asOf &&
+                (rule.endDate == null || nextRun <= rule.endDate) &&
+                (remaining == null || remaining > 0) &&
+                perRule < MAX_PER_RULE
+            ) {
                 addTransaction(
                     TransactionDraft(
                         type = rule.type,
@@ -36,20 +43,27 @@ class ApplyRecurringRulesUseCase @Inject constructor(
                     )
                 )
                 materialized++
+                perRule++
                 lastRun = nextRun
                 nextRun = advance(nextRun, rule.frequency, rule.interval)
                 if (remaining != null) remaining--
             }
+            val exhausted = (remaining != null && remaining <= 0) ||
+                (rule.endDate != null && nextRun > rule.endDate)
             recurringDao.upsert(
                 rule.copy(
                     nextRunDate = nextRun,
                     lastRunDate = lastRun,
                     occurrencesRemaining = remaining,
-                    active = rule.active && (remaining == null || remaining > 0) && (rule.endDate == null || nextRun <= rule.endDate),
+                    active = !exhausted,
                 )
             )
         }
         return materialized
+    }
+
+    private companion object {
+        const val MAX_PER_RULE = 120
     }
 
     private fun advance(from: LocalDate, freq: RecurrenceFrequency, interval: Int): LocalDate {

@@ -1,6 +1,7 @@
 package com.spentry.app.data.db.entity
 
 import androidx.room.Entity
+import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.spentry.app.domain.model.RecurrenceFrequency
@@ -9,7 +10,33 @@ import kotlinx.datetime.LocalDate
 
 @Entity(
     tableName = "recurring_rules",
-    indices = [Index("nextRunDate"), Index("active")],
+    foreignKeys = [
+        ForeignKey(
+            entity = AccountEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["accountId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+        ForeignKey(
+            entity = AccountEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["transferToAccountId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+        ForeignKey(
+            entity = CategoryEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["categoryId"],
+            onDelete = ForeignKey.SET_NULL,
+        ),
+    ],
+    indices = [
+        Index("nextRunDate"),
+        Index("active"),
+        Index("accountId"),
+        Index("categoryId"),
+        Index("transferToAccountId"),
+    ],
 )
 data class RecurringRuleEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,

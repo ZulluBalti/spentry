@@ -39,7 +39,7 @@ import com.spentry.app.data.db.entity.TransactionTagCrossRef
         CurrencyEntity::class,
         FxRateEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)

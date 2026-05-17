@@ -39,8 +39,12 @@ class AddTransactionUseCase @Inject constructor(
             require(draft.transferToAccountId != draft.accountId) { "Cannot transfer to same account" }
         }
 
-        val base = baseCurrencyProvider.current()
-        val fxRate = if (base != draft.currencyCode) converter.rate(draft.currencyCode, base) else null
+        val fxRate = if (draft.type == TransactionType.TRANSFER) {
+            null
+        } else {
+            val base = baseCurrencyProvider.current()
+            if (base != draft.currencyCode) converter.rate(draft.currencyCode, base) else null
+        }
 
         val entity = TransactionEntity(
             id = draft.id,

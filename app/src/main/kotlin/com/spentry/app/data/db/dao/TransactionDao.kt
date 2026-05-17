@@ -79,15 +79,21 @@ interface TransactionDao {
 
     @Query("""
         SELECT COALESCE(SUM(amountMinor), 0) FROM transactions
-        WHERE categoryId = :categoryId AND type = 'EXPENSE' AND date BETWEEN :from AND :to
+        WHERE categoryId = :categoryId AND type = 'EXPENSE'
+          AND currencyCode = :currencyCode AND date BETWEEN :from AND :to
     """)
-    fun observeCategorySpendInPeriod(categoryId: Long?, from: LocalDate, to: LocalDate): Flow<Long>
+    fun observeCategorySpendInPeriod(
+        categoryId: Long?,
+        currencyCode: String,
+        from: LocalDate,
+        to: LocalDate,
+    ): Flow<Long>
 
     @Query("""
         SELECT COALESCE(SUM(amountMinor), 0) FROM transactions
-        WHERE type = 'EXPENSE' AND date BETWEEN :from AND :to
+        WHERE type = 'EXPENSE' AND currencyCode = :currencyCode AND date BETWEEN :from AND :to
     """)
-    fun observeTotalSpendInPeriod(from: LocalDate, to: LocalDate): Flow<Long>
+    fun observeTotalSpendInPeriod(currencyCode: String, from: LocalDate, to: LocalDate): Flow<Long>
 
     @RawQuery(observedEntities = [TransactionEntity::class])
     fun searchRaw(query: SupportSQLiteQuery): Flow<List<TransactionEntity>>
