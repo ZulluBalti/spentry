@@ -10,10 +10,11 @@ import com.spentry.app.data.db.entity.AccountEntity
 import com.spentry.app.data.db.entity.CurrencyEntity
 import com.spentry.app.data.settings.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -28,14 +29,8 @@ class AccountsViewModel @Inject constructor(
     private val accountDao: AccountDao,
 ) : ViewModel() {
     val state: StateFlow<AccountsUiState> = accountDao.observeWithBalances()
+        .map { AccountsUiState(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AccountsUiState())
-        .let { stream ->
-            kotlinx.coroutines.flow.MutableStateFlow(AccountsUiState()).also { mut ->
-                viewModelScope.launch {
-                    accountDao.observeWithBalances().collect { mut.value = AccountsUiState(it) }
-                }
-            }
-        }
 
     fun toggleArchived(id: Long, archived: Boolean) {
         viewModelScope.launch { accountDao.setArchived(id, archived) }

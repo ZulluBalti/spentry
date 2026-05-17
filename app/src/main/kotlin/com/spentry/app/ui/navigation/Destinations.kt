@@ -16,8 +16,22 @@ object Routes {
 
     const val Categories = "categories"
     const val Budgets = "budgets"
+    const val EditBudget = "budget/edit?id={id}"
+    fun editBudget(id: Long? = null) = if (id == null) "budget/edit" else "budget/edit?id=$id"
+
     const val Goals = "goals"
+    const val EditGoal = "goal/edit?id={id}"
+    fun editGoal(id: Long? = null) = if (id == null) "goal/edit" else "goal/edit?id=$id"
+
     const val Debts = "debts"
+    const val EditDebt = "debt/edit?id={id}"
+    fun editDebt(id: Long? = null) = if (id == null) "debt/edit" else "debt/edit?id=$id"
+
     const val Recurring = "recurring"
+    const val EditRecurring = "recurring/edit?id={id}"
+    fun editRecurring(id: Long? = null) = if (id == null) "recurring/edit" else "recurring/edit?id=$id"
+
+    const val Backup = "backup"
     const val Settings = "settings"
+    const val Calendar = "calendar"
 }

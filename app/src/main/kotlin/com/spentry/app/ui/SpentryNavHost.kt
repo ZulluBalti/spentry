@@ -18,10 +18,20 @@ import com.spentry.app.ui.screens.accounts.AccountsScreen
 import com.spentry.app.ui.screens.accounts.EditAccountScreen
 import com.spentry.app.ui.screens.addtransaction.AddTransactionScreen
 import com.spentry.app.ui.screens.analytics.AnalyticsScreen
+import com.spentry.app.ui.screens.backup.BackupScreen
+import com.spentry.app.ui.screens.budgets.BudgetsScreen
+import com.spentry.app.ui.screens.budgets.EditBudgetScreen
+import com.spentry.app.ui.screens.calendar.CalendarScreen
 import com.spentry.app.ui.screens.categories.CategoriesScreen
+import com.spentry.app.ui.screens.debts.DebtsScreen
+import com.spentry.app.ui.screens.debts.EditDebtScreen
+import com.spentry.app.ui.screens.goals.EditGoalScreen
+import com.spentry.app.ui.screens.goals.GoalsScreen
 import com.spentry.app.ui.screens.home.HomeScreen
 import com.spentry.app.ui.screens.more.MoreScreen
 import com.spentry.app.ui.screens.onboarding.OnboardingScreen
+import com.spentry.app.ui.screens.recurring.EditRecurringScreen
+import com.spentry.app.ui.screens.recurring.RecurringScreen
 import com.spentry.app.ui.screens.settings.SettingsScreen
 import com.spentry.app.ui.screens.transactions.TransactionsScreen
 
@@ -74,7 +84,8 @@ fun SpentryNavHost(rootViewModel: SpentryRootViewModel = hiltViewModel()) {
                     onGoals = { navController.navigate(Routes.Goals) },
                     onDebts = { navController.navigate(Routes.Debts) },
                     onRecurring = { navController.navigate(Routes.Recurring) },
-                    onBackup = { navController.navigate("backup_stub") },
+                    onCalendar = { navController.navigate(Routes.Calendar) },
+                    onBackup = { navController.navigate(Routes.Backup) },
                     onSettings = { navController.navigate(Routes.Settings) },
                 )
             }
@@ -113,24 +124,73 @@ fun SpentryNavHost(rootViewModel: SpentryRootViewModel = hiltViewModel()) {
             }
 
             composable(Routes.Budgets) {
-                StubScreen("Budgets", onBack = { navController.popBackStack() },
-                    body = "Budget tracker coming soon. Set monthly or weekly limits per category and watch your progress.")
+                BudgetsScreen(
+                    onBack = { navController.popBackStack() },
+                    onEdit = { navController.navigate(Routes.editBudget(it)) },
+                )
+            }
+            composable(
+                route = Routes.EditBudget,
+                arguments = listOf(navArgument("id") { type = NavType.StringType; nullable = true; defaultValue = null }),
+            ) {
+                EditBudgetScreen(
+                    onBack = { navController.popBackStack() },
+                    onSaved = { navController.popBackStack() },
+                )
             }
             composable(Routes.Goals) {
-                StubScreen("Goals", onBack = { navController.popBackStack() },
-                    body = "Set savings goals with a target and a deadline, and we'll show your progress.")
+                GoalsScreen(
+                    onBack = { navController.popBackStack() },
+                    onEdit = { navController.navigate(Routes.editGoal(it)) },
+                )
+            }
+            composable(
+                route = Routes.EditGoal,
+                arguments = listOf(navArgument("id") { type = NavType.StringType; nullable = true; defaultValue = null }),
+            ) {
+                EditGoalScreen(
+                    onBack = { navController.popBackStack() },
+                    onSaved = { navController.popBackStack() },
+                )
             }
             composable(Routes.Debts) {
-                StubScreen("Debts", onBack = { navController.popBackStack() },
-                    body = "Track money you owe or have lent, with partial payments and due dates.")
+                DebtsScreen(
+                    onBack = { navController.popBackStack() },
+                    onEdit = { navController.navigate(Routes.editDebt(it)) },
+                )
+            }
+            composable(
+                route = Routes.EditDebt,
+                arguments = listOf(navArgument("id") { type = NavType.StringType; nullable = true; defaultValue = null }),
+            ) {
+                EditDebtScreen(
+                    onBack = { navController.popBackStack() },
+                    onSaved = { navController.popBackStack() },
+                )
             }
             composable(Routes.Recurring) {
-                StubScreen("Recurring", onBack = { navController.popBackStack() },
-                    body = "Schedule recurring income or expense — subscriptions, rent, salary. We'll auto-create them on time.")
+                RecurringScreen(
+                    onBack = { navController.popBackStack() },
+                    onEdit = { navController.navigate(Routes.editRecurring(it)) },
+                )
             }
-            composable("backup_stub") {
-                StubScreen("Backup & restore", onBack = { navController.popBackStack() },
-                    body = "Export/import JSON or CSV, and auto-backup to a folder you pick.")
+            composable(
+                route = Routes.EditRecurring,
+                arguments = listOf(navArgument("id") { type = NavType.StringType; nullable = true; defaultValue = null }),
+            ) {
+                EditRecurringScreen(
+                    onBack = { navController.popBackStack() },
+                    onSaved = { navController.popBackStack() },
+                )
+            }
+            composable(Routes.Backup) {
+                BackupScreen(onBack = { navController.popBackStack() })
+            }
+            composable(Routes.Calendar) {
+                CalendarScreen(
+                    onBack = { navController.popBackStack() },
+                    onTransactionClick = { navController.navigate(Routes.addTransaction(it)) },
+                )
             }
         }
     }

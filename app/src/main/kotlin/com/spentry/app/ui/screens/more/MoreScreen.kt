@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Backup
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.CreditScore
@@ -53,6 +54,7 @@ fun MoreScreen(
     onGoals: () -> Unit,
     onDebts: () -> Unit,
     onRecurring: () -> Unit,
+    onCalendar: () -> Unit,
     onBackup: () -> Unit,
     onSettings: () -> Unit,
 ) {
@@ -60,6 +62,7 @@ fun MoreScreen(
         MoreItem("Accounts", "Wallets, cards, cash", Icons.Default.AccountBalanceWallet, 0xFF7C5CFF, onAccounts),
         MoreItem("Categories", "Customize your category list", Icons.Default.Category, 0xFFFF6BB5, onCategories),
         MoreItem("Budgets", "Stay on top of your spending", Icons.Default.PieChart, 0xFFFFC857, onBudgets),
+        MoreItem("Calendar", "See spending day by day", Icons.Default.CalendarMonth, 0xFFFF8A65, onCalendar),
         MoreItem("Goals", "Save for what matters", Icons.Default.Savings, 0xFF3DDC97, onGoals),
         MoreItem("Debts", "Money owed and lent", Icons.Default.CreditScore, 0xFFFF5C8A, onDebts),
         MoreItem("Recurring", "Auto-create regular transactions", Icons.Default.Replay, 0xFF4FC3F7, onRecurring),

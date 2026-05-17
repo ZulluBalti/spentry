@@ -33,19 +33,16 @@ fun isTopLevelRoute(route: String?): Boolean = Tabs.any { it.route == route }
 @Composable
 fun SpentryBottomBar(navController: NavHostController) {
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = backStackEntry?.destination?.route
     NavigationBar {
         Tabs.forEach { tab ->
             val selected = backStackEntry?.destination?.hierarchy?.any { it.route == tab.route } == true
             NavigationBarItem(
                 selected = selected,
                 onClick = {
-                    if (currentRoute != tab.route) {
-                        navController.navigate(tab.route) {
-                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
+                    navController.navigate(tab.route) {
+                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
                     }
                 },
                 icon = { Icon(tab.icon, contentDescription = tab.label) },

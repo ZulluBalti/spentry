@@ -158,7 +158,8 @@ class AddTransactionViewModel @Inject constructor(
 
     fun save() {
         val s = _state.value
-        if (!s.canSave) {
+        val accountId = s.accountId
+        if (!s.canSave || accountId == null) {
             _state.update { it.copy(error = "Fill in amount, account, and category.") }
             return
         }
@@ -170,7 +171,7 @@ class AddTransactionViewModel @Inject constructor(
                         type = s.type,
                         amountMinor = s.amountMinor,
                         currencyCode = s.currencyCode,
-                        accountId = s.accountId!!,
+                        accountId = accountId,
                         categoryId = s.categoryId,
                         transferToAccountId = s.transferToAccountId,
                         date = s.date,

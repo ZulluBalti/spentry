@@ -14,15 +14,16 @@ import com.spentry.app.domain.currency.CurrencyConverter
 import com.spentry.app.domain.model.TransactionType
 import com.spentry.app.domain.usecase.todayLocal
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.minus
 import javax.inject.Inject
 
 data class HomeUiState(
@@ -52,16 +53,30 @@ class HomeViewModel @Inject constructor(
     private val converter: CurrencyConverter,
 ) : ViewModel() {
 
-    val state: StateFlow<HomeUiState> = combine(
-        settings.settings,
-        accountDao.observeWithBalances(),
-        transactionDao.observeRecent(20),
-        categoryDao.observeAll(),
-    ) { settings, accounts, recent, categories ->
-        val base = settings.baseCurrency
-        val today = todayLocal()
+    private val todayFlow: Flow<LocalDate> = flow {
+        var last = todayLocal()
+        emit(last)
+        while (true) {
+            delay(60_000L)
+            val current = todayLocal()
+            if (current != last) {
+                last = current
+                emit(current)
+            }
+        }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val state: StateFlow<HomeUiState> = todayFlow.flatMapLatest { today ->
         val monthStart = LocalDate(today.year, today.month, 1)
-        val txByMonth = recent.filter { it.date >= monthStart }
+        combine(
+            settings.settings,
+            accountDao.observeWithBalances(),
+            transactionDao.observeRecent(20),
+            categoryDao.observeAll(),
+            transactionDao.observeBetween(monthStart, today),
+        ) { settings, accounts, recent, categories, monthTx ->
+        val base = settings.baseCurrency
 
         val accountNameById = accounts.associate { it.id to it.name }
         val categoryById = categories.associateBy { it.id }
@@ -74,19 +89,15 @@ class HomeViewModel @Inject constructor(
             )
         }
 
-        // Total balance: convert each account balance to base.
         var totalMinor = 0L
         for (a in accounts.filterNot { it.archived }) {
-            val converted = converter.convert(
-                Money(a.balanceMinor, a.currencyCode),
-                base,
-            )
+            val converted = converter.convert(Money(a.balanceMinor, a.currencyCode), base)
             totalMinor += converted.amountMinor
         }
 
         var incomeMinor = 0L
         var expenseMinor = 0L
-        for (tx in txByMonth) {
+        for (tx in monthTx) {
             val converted = converter.convert(Money(tx.amountMinor, tx.currencyCode), base)
             when (tx.type) {
                 TransactionType.INCOME -> incomeMinor += converted.amountMinor
@@ -105,5 +116,6 @@ class HomeViewModel @Inject constructor(
             recent = rows,
             needsOnboarding = !settings.onboardingComplete || accounts.none { !it.archived },
         )
+        }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 }
