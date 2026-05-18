@@ -35,6 +35,26 @@ class AccountsViewModel @Inject constructor(
     fun toggleArchived(id: Long, archived: Boolean) {
         viewModelScope.launch { accountDao.setArchived(id, archived) }
     }
+
+    fun moveUp(id: Long) = swap(id, -1)
+    fun moveDown(id: Long) = swap(id, +1)
+
+    private fun swap(id: Long, delta: Int) {
+        val active = state.value.accounts.filter { !it.archived }
+        val idx = active.indexOfFirst { it.id == id }
+        val target = idx + delta
+        if (idx < 0 || target !in active.indices) return
+        val reordered = active.toMutableList().apply {
+            val tmp = this[idx]
+            this[idx] = this[target]
+            this[target] = tmp
+        }
+        viewModelScope.launch {
+            reordered.forEachIndexed { i, acc ->
+                if (acc.sortOrder != i) accountDao.setSortOrder(acc.id, i)
+            }
+        }
+    }
 }
 
 data class EditAccountUiState(

@@ -10,12 +10,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -78,7 +81,8 @@ fun AccountsScreen(
                     )
                 }
             } else {
-                items(state.accounts, key = { it.id }) { account ->
+                val active = state.accounts.filter { !it.archived }
+                itemsIndexed(active, key = { _, a -> a.id }) { index, account ->
                     Card(
                         onClick = { onAccountClick(account.id) },
                         shape = RoundedCornerShape(20.dp),
@@ -104,6 +108,25 @@ fun AccountsScreen(
                                 MoneyFormatter.format(Money(account.balanceMinor, account.currencyCode)),
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                             )
+                            if (active.size > 1) {
+                                Spacer(Modifier.width(4.dp))
+                                Column {
+                                    IconButton(
+                                        onClick = { viewModel.moveUp(account.id) },
+                                        enabled = index > 0,
+                                        modifier = Modifier.size(28.dp),
+                                    ) {
+                                        Icon(Icons.Default.KeyboardArrowUp, contentDescription = "Move up")
+                                    }
+                                    IconButton(
+                                        onClick = { viewModel.moveDown(account.id) },
+                                        enabled = index < active.lastIndex,
+                                        modifier = Modifier.size(28.dp),
+                                    ) {
+                                        Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Move down")
+                                    }
+                                }
+                            }
                         }
                     }
                 }

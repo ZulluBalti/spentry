@@ -39,6 +39,9 @@ interface AccountDao {
     @Query("UPDATE accounts SET archived = :archived WHERE id = :id")
     suspend fun setArchived(id: Long, archived: Boolean)
 
+    @Query("UPDATE accounts SET sortOrder = :sortOrder WHERE id = :id")
+    suspend fun setSortOrder(id: Long, sortOrder: Int)
+
     @Query("DELETE FROM accounts WHERE id = :id")
     suspend fun delete(id: Long)
 
