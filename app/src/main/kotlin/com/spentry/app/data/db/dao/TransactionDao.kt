@@ -10,14 +10,8 @@ import androidx.room.Upsert
 import androidx.sqlite.db.SupportSQLiteQuery
 import com.spentry.app.data.db.entity.TransactionEntity
 import com.spentry.app.data.db.entity.TransactionTagCrossRef
-import com.spentry.app.domain.model.TransactionType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
-
-data class CategorySpend(
-    val categoryId: Long?,
-    val amountMinor: Long,
-)
 
 @Dao
 interface TransactionDao {
@@ -47,18 +41,6 @@ interface TransactionDao {
         ORDER BY date DESC, id DESC
     """)
     fun observeForAccount(accountId: Long): Flow<List<TransactionEntity>>
-
-    @Query("""
-        SELECT categoryId AS categoryId, COALESCE(SUM(amountMinor), 0) AS amountMinor
-        FROM transactions
-        WHERE type = :type AND date BETWEEN :from AND :to
-        GROUP BY categoryId
-    """)
-    fun observeCategorySpend(
-        type: TransactionType,
-        from: LocalDate,
-        to: LocalDate,
-    ): Flow<List<CategorySpend>>
 
     @Query("""
         SELECT COALESCE(SUM(amountMinor), 0) FROM transactions
