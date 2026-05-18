@@ -14,6 +14,7 @@ import androidx.navigation.navArgument
 import com.spentry.app.ui.navigation.Routes
 import com.spentry.app.ui.scaffold.SpentryScaffold
 import com.spentry.app.ui.screens.StubScreen
+import com.spentry.app.ui.screens.accounts.AccountDetailScreen
 import com.spentry.app.ui.screens.accounts.AccountsScreen
 import com.spentry.app.ui.screens.accounts.EditAccountScreen
 import com.spentry.app.ui.screens.addtransaction.AddTransactionScreen
@@ -74,7 +75,7 @@ fun SpentryNavHost(
             composable(Routes.Home) {
                 HomeScreen(
                     contentPadding = padding,
-                    onAccountClick = { navController.navigate(Routes.editAccount(it)) },
+                    onAccountClick = { navController.navigate(Routes.accountDetail(it)) },
                     onTransactionClick = { navController.navigate(Routes.addTransaction(it)) },
                     onSeeAllTransactionsClick = { navController.navigate(Routes.Transactions) },
                 )
@@ -116,7 +117,7 @@ fun SpentryNavHost(
             composable(Routes.Accounts) {
                 AccountsScreen(
                     onBack = { navController.popBackStack() },
-                    onAccountClick = { navController.navigate(Routes.editAccount(it)) },
+                    onAccountClick = { navController.navigate(Routes.accountDetail(it)) },
                     onAddAccount = { navController.navigate(Routes.editAccount()) },
                 )
             }
@@ -127,6 +128,16 @@ fun SpentryNavHost(
                 EditAccountScreen(
                     onBack = { navController.popBackStack() },
                     onSaved = { navController.popBackStack() },
+                )
+            }
+            composable(
+                route = Routes.AccountDetail,
+                arguments = listOf(navArgument("id") { type = NavType.StringType; nullable = true; defaultValue = null }),
+            ) {
+                AccountDetailScreen(
+                    onBack = { navController.popBackStack() },
+                    onEdit = { navController.navigate(Routes.editAccount(it)) },
+                    onTransactionClick = { navController.navigate(Routes.addTransaction(it)) },
                 )
             }
             composable(Routes.Categories) {

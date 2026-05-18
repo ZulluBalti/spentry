@@ -13,6 +13,8 @@ object Routes {
     const val Accounts = "accounts"
     const val EditAccount = "account/edit?id={id}"
     fun editAccount(id: Long? = null) = if (id == null) "account/edit" else "account/edit?id=$id"
+    const val AccountDetail = "account/detail?id={id}"
+    fun accountDetail(id: Long) = "account/detail?id=$id"
 
     const val Categories = "categories"
     const val EditCategory = "category/edit?id={id}&kind={kind}"
