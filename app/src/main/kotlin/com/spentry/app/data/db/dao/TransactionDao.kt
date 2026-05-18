@@ -19,12 +19,6 @@ data class CategorySpend(
     val amountMinor: Long,
 )
 
-data class DailyTotal(
-    val date: LocalDate,
-    val incomeMinor: Long,
-    val expenseMinor: Long,
-)
-
 @Dao
 interface TransactionDao {
 
@@ -65,17 +59,6 @@ interface TransactionDao {
         from: LocalDate,
         to: LocalDate,
     ): Flow<List<CategorySpend>>
-
-    @Query("""
-        SELECT date AS date,
-            COALESCE(SUM(CASE WHEN type = 'INCOME' THEN amountMinor ELSE 0 END), 0) AS incomeMinor,
-            COALESCE(SUM(CASE WHEN type = 'EXPENSE' THEN amountMinor ELSE 0 END), 0) AS expenseMinor
-        FROM transactions
-        WHERE date BETWEEN :from AND :to
-        GROUP BY date
-        ORDER BY date
-    """)
-    fun observeDailyTotals(from: LocalDate, to: LocalDate): Flow<List<DailyTotal>>
 
     @Query("""
         SELECT COALESCE(SUM(amountMinor), 0) FROM transactions

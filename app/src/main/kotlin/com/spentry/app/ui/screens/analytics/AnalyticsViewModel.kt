@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.spentry.app.core.money.Money
 import com.spentry.app.data.db.dao.CategoryDao
-import com.spentry.app.data.db.dao.DailyTotal
 import com.spentry.app.data.db.dao.TransactionDao
 import com.spentry.app.data.db.entity.CategoryEntity
 import com.spentry.app.data.settings.SettingsRepository
@@ -73,22 +72,27 @@ class AnalyticsViewModel @Inject constructor(
         combine(
             settings.settings,
             transactionDao.observeBetween(from, to),
-            transactionDao.observeDailyTotals(from, to),
             categoryDao.observeAll(),
-        ) { s, tx, daily, categories ->
+        ) { s, tx, categories ->
             val base = s.baseCurrency
             val catById = categories.associateBy { it.id }
 
             var incomeMinor = 0L
             var expenseMinor = 0L
             val expenseByCatMinor = HashMap<Long?, Long>()
+            val incomeByDate = HashMap<LocalDate, Long>()
+            val expenseByDate = HashMap<LocalDate, Long>()
             for (t in tx) {
                 val converted = converter.convert(Money(t.amountMinor, t.currencyCode), base)
                 when (t.type) {
-                    TransactionType.INCOME -> incomeMinor += converted.amountMinor
+                    TransactionType.INCOME -> {
+                        incomeMinor += converted.amountMinor
+                        incomeByDate.merge(t.date, converted.amountMinor) { a, b -> a + b }
+                    }
                     TransactionType.EXPENSE -> {
                         expenseMinor += converted.amountMinor
                         expenseByCatMinor.merge(t.categoryId, converted.amountMinor) { a, b -> a + b }
+                        expenseByDate.merge(t.date, converted.amountMinor) { a, b -> a + b }
                     }
                     TransactionType.TRANSFER -> Unit
                 }
@@ -104,11 +108,12 @@ class AnalyticsViewModel @Inject constructor(
                     )
                 }
 
-            val points = daily.map { dt ->
+            val pointDates = (incomeByDate.keys + expenseByDate.keys).sorted()
+            val points = pointDates.map { d ->
                 DailyPoint(
-                    date = dt.date,
-                    income = Money(dt.incomeMinor, base),
-                    expense = Money(dt.expenseMinor, base),
+                    date = d,
+                    income = Money(incomeByDate[d] ?: 0L, base),
+                    expense = Money(expenseByDate[d] ?: 0L, base),
                 )
             }
 
