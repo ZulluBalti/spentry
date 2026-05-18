@@ -14,10 +14,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Savings
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -27,11 +29,19 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
+import com.spentry.app.data.db.entity.GoalEntity
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -49,6 +59,7 @@ fun GoalsScreen(
     viewModel: GoalsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    var contributing by remember { mutableStateOf<GoalEntity?>(null) }
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
@@ -114,6 +125,9 @@ fun GoalsScreen(
                                     "${(progress * 100).toInt()}%",
                                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                                 )
+                                IconButton(onClick = { contributing = g }) {
+                                    Icon(Icons.Default.Add, contentDescription = "Add savings")
+                                }
                             }
                             LinearProgressIndicator(
                                 progress = { progress },
@@ -138,4 +152,55 @@ fun GoalsScreen(
             }
         }
     }
+
+    contributing?.let { goal ->
+        ContributeDialog(
+            goal = goal,
+            onDismiss = { contributing = null },
+            onConfirm = { minor ->
+                viewModel.contribute(goal.id, minor)
+                contributing = null
+            },
+        )
+    }
+}
+
+@Composable
+private fun ContributeDialog(
+    goal: GoalEntity,
+    onDismiss: () -> Unit,
+    onConfirm: (Long) -> Unit,
+) {
+    var field by remember(goal.id) { mutableStateOf(TextFieldValue("")) }
+    val parsed = Money.fromMajorString(field.text, goal.currencyCode)
+    val canSave = parsed != null && parsed.amountMinor > 0
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Add to ${goal.name}") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    "Current: ${MoneyFormatter.format(Money(goal.savedAmountMinor, goal.currencyCode))} of " +
+                        MoneyFormatter.format(Money(goal.targetAmountMinor, goal.currencyCode)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedTextField(
+                    value = field,
+                    onValueChange = { field = it },
+                    label = { Text("Amount (${goal.currencyCode})") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    singleLine = true,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { if (canSave && parsed != null) onConfirm(parsed.amountMinor) },
+                enabled = canSave,
+            ) { Text("Add") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
 }

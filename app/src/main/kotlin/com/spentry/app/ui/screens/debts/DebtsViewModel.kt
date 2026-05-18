@@ -25,11 +25,25 @@ data class DebtsUiState(val debts: List<DebtEntity> = emptyList())
 
 @HiltViewModel
 class DebtsViewModel @Inject constructor(
-    debtDao: DebtDao,
+    private val debtDao: DebtDao,
 ) : ViewModel() {
     val state: StateFlow<DebtsUiState> = debtDao.observeAll()
         .map { DebtsUiState(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DebtsUiState())
+
+    fun recordPayment(debtId: Long, amountMinor: Long) {
+        if (amountMinor <= 0L) return
+        viewModelScope.launch {
+            val debt = debtDao.getById(debtId) ?: return@launch
+            val newPaid = (debt.paidAmountMinor + amountMinor).coerceAtMost(debt.totalAmountMinor)
+            debtDao.upsert(
+                debt.copy(
+                    paidAmountMinor = newPaid,
+                    settled = debt.settled || newPaid >= debt.totalAmountMinor,
+                ),
+            )
+        }
+    }
 }
 
 data class EditDebtUiState(

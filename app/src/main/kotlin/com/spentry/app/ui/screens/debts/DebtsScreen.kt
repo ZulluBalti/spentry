@@ -14,10 +14,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.CreditScore
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -28,11 +30,19 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
+import com.spentry.app.data.db.entity.DebtEntity
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -52,6 +62,7 @@ fun DebtsScreen(
     viewModel: DebtsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    var paying by remember { mutableStateOf<DebtEntity?>(null) }
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
@@ -111,6 +122,11 @@ fun DebtsScreen(
                                     MoneyFormatter.format(Money(d.totalAmountMinor, d.currencyCode)),
                                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                                 )
+                                if (!d.settled) {
+                                    IconButton(onClick = { paying = d }) {
+                                        Icon(Icons.Default.Add, contentDescription = "Record payment")
+                                    }
+                                }
                             }
                             LinearProgressIndicator(
                                 progress = { progress },
@@ -140,4 +156,62 @@ fun DebtsScreen(
             }
         }
     }
+
+    paying?.let { debt ->
+        PaymentDialog(
+            debt = debt,
+            onDismiss = { paying = null },
+            onConfirm = { minor ->
+                viewModel.recordPayment(debt.id, minor)
+                paying = null
+            },
+        )
+    }
+}
+
+@Composable
+private fun PaymentDialog(
+    debt: DebtEntity,
+    onDismiss: () -> Unit,
+    onConfirm: (Long) -> Unit,
+) {
+    var field by remember(debt.id) { mutableStateOf(TextFieldValue("")) }
+    val parsed = Money.fromMajorString(field.text, debt.currencyCode)
+    val canSave = parsed != null && parsed.amountMinor > 0
+    val remaining = (debt.totalAmountMinor - debt.paidAmountMinor).coerceAtLeast(0L)
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                if (debt.direction == com.spentry.app.domain.model.DebtDirection.OWED_TO_ME)
+                    "Payment from ${debt.personName}"
+                else
+                    "Payment to ${debt.personName}",
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    "Remaining: ${MoneyFormatter.format(Money(remaining, debt.currencyCode))}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedTextField(
+                    value = field,
+                    onValueChange = { field = it },
+                    label = { Text("Amount (${debt.currencyCode})") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    singleLine = true,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { if (canSave && parsed != null) onConfirm(parsed.amountMinor) },
+                enabled = canSave,
+            ) { Text("Record") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
 }

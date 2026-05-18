@@ -24,11 +24,20 @@ data class GoalsUiState(val goals: List<GoalEntity> = emptyList())
 
 @HiltViewModel
 class GoalsViewModel @Inject constructor(
-    goalDao: GoalDao,
+    private val goalDao: GoalDao,
 ) : ViewModel() {
     val state: StateFlow<GoalsUiState> = goalDao.observeActive()
         .map { GoalsUiState(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GoalsUiState())
+
+    fun contribute(goalId: Long, amountMinor: Long) {
+        if (amountMinor <= 0L) return
+        viewModelScope.launch {
+            val goal = goalDao.getById(goalId) ?: return@launch
+            val newSaved = (goal.savedAmountMinor + amountMinor).coerceAtLeast(0L)
+            goalDao.upsert(goal.copy(savedAmountMinor = newSaved))
+        }
+    }
 }
 
 data class EditGoalUiState(
