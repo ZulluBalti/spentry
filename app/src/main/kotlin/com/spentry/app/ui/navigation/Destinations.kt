@@ -42,5 +42,6 @@ object Routes {
 
     const val Backup = "backup"
     const val Settings = "settings"
+    const val FxRates = "settings/fx_rates"
     const val Calendar = "calendar"
 }

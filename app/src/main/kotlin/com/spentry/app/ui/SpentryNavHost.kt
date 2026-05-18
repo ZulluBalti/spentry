@@ -33,6 +33,7 @@ import com.spentry.app.ui.screens.more.MoreScreen
 import com.spentry.app.ui.screens.onboarding.OnboardingScreen
 import com.spentry.app.ui.screens.recurring.EditRecurringScreen
 import com.spentry.app.ui.screens.recurring.RecurringScreen
+import com.spentry.app.ui.screens.settings.FxRatesScreen
 import com.spentry.app.ui.screens.settings.SettingsScreen
 import com.spentry.app.ui.screens.transactions.TransactionsScreen
 
@@ -148,7 +149,13 @@ fun SpentryNavHost(
                 )
             }
             composable(Routes.Settings) {
-                SettingsScreen(onBack = { navController.popBackStack() })
+                SettingsScreen(
+                    onBack = { navController.popBackStack() },
+                    onFxRates = { navController.navigate(Routes.FxRates) },
+                )
+            }
+            composable(Routes.FxRates) {
+                FxRatesScreen(onBack = { navController.popBackStack() })
             }
 
             composable(Routes.Budgets) {
