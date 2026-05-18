@@ -116,4 +116,7 @@ interface TransactionDao {
         WHERE x.transactionId = :transactionId
     """)
     fun observeTagsForTransaction(transactionId: Long): Flow<List<com.spentry.app.data.db.entity.TagEntity>>
+
+    @Query("SELECT * FROM transaction_tag_cross_ref")
+    fun observeAllTagAssignments(): Flow<List<TransactionTagCrossRef>>
 }
