@@ -28,7 +28,8 @@ class AutoBackupWorker @AssistedInject constructor(
         val tree = DocumentFile.fromTreeUri(applicationContext, treeUri) ?: return@runCatching null
         if (!tree.canWrite()) return@runCatching null
 
-        val now = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+        val nowInstant = Clock.System.now()
+        val now = nowInstant.toLocalDateTime(TimeZone.currentSystemDefault())
         val stamp = "%04d%02d%02d-%02d%02d".format(
             now.year, now.monthNumber, now.dayOfMonth, now.hour, now.minute,
         )
@@ -45,6 +46,8 @@ class AutoBackupWorker @AssistedInject constructor(
             .filter { it.isFile && (it.name ?: "").startsWith("spentry-") && (it.name ?: "").endsWith(".json") }
             .sortedByDescending { it.lastModified() }
         keepers.drop(MAX_KEEP).forEach { it.delete() }
+
+        settings.setLastAutoBackupEpochMillis(nowInstant.toEpochMilliseconds())
         true
     }.fold(
         onSuccess = { if (it != null) Result.success() else Result.success() },

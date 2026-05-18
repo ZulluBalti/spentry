@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.spentry.app.domain.model.ThemeMode
@@ -21,6 +22,7 @@ data class AppSettings(
     val firstDayOfWeek: Int = 1, // ISO: 1 = Monday
     val onboardingComplete: Boolean = false,
     val autoBackupUri: String? = null,
+    val lastAutoBackupEpochMillis: Long? = null,
 )
 
 @Singleton
@@ -33,6 +35,7 @@ class SettingsRepository @Inject constructor(
         val FirstDayOfWeek = intPreferencesKey("first_day_of_week")
         val OnboardingComplete = booleanPreferencesKey("onboarding_complete")
         val AutoBackupUri = stringPreferencesKey("auto_backup_uri")
+        val LastAutoBackupEpochMillis = longPreferencesKey("last_auto_backup_epoch_millis")
     }
 
     val settings: Flow<AppSettings> = context.settingsStore.data.map { prefs ->
@@ -42,6 +45,7 @@ class SettingsRepository @Inject constructor(
             firstDayOfWeek = prefs[Keys.FirstDayOfWeek] ?: 1,
             onboardingComplete = prefs[Keys.OnboardingComplete] ?: false,
             autoBackupUri = prefs[Keys.AutoBackupUri],
+            lastAutoBackupEpochMillis = prefs[Keys.LastAutoBackupEpochMillis],
         )
     }
 
@@ -64,6 +68,13 @@ class SettingsRepository @Inject constructor(
     suspend fun setAutoBackupUri(uri: String?) {
         context.settingsStore.edit { prefs ->
             if (uri == null) prefs.remove(Keys.AutoBackupUri) else prefs[Keys.AutoBackupUri] = uri
+        }
+    }
+
+    suspend fun setLastAutoBackupEpochMillis(millis: Long?) {
+        context.settingsStore.edit { prefs ->
+            if (millis == null) prefs.remove(Keys.LastAutoBackupEpochMillis)
+            else prefs[Keys.LastAutoBackupEpochMillis] = millis
         }
     }
 }

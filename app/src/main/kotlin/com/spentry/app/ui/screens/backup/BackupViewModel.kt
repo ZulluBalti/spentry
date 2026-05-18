@@ -21,6 +21,7 @@ import javax.inject.Inject
 
 data class BackupUiState(
     val autoBackupUri: String? = null,
+    val lastAutoBackupEpochMillis: Long? = null,
     val busy: Boolean = false,
     val message: String? = null,
 )
@@ -36,7 +37,12 @@ class BackupViewModel @Inject constructor(
 ) : ViewModel() {
 
     val state: StateFlow<BackupUiState> = settings.settings
-        .map { BackupUiState(autoBackupUri = it.autoBackupUri) }
+        .map {
+            BackupUiState(
+                autoBackupUri = it.autoBackupUri,
+                lastAutoBackupEpochMillis = it.lastAutoBackupEpochMillis,
+            )
+        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BackupUiState())
 
     private var busy = false

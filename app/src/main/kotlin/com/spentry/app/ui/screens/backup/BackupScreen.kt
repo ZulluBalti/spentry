@@ -43,6 +43,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
+import kotlinx.datetime.Clock
+import kotlinx.datetime.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -164,6 +168,14 @@ fun BackupScreen(
                                 }
                             }
                         }
+                        state.lastAutoBackupEpochMillis?.let { millis ->
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                "Last backup: ${formatLastBackup(millis)}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                         HorizontalDivider(Modifier.padding(top = 12.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -185,6 +197,27 @@ fun BackupScreen(
             }
         }
     }
+}
+
+private fun formatLastBackup(epochMillis: Long): String {
+    val now = Clock.System.now()
+    val then = Instant.fromEpochMilliseconds(epochMillis)
+    val deltaSec = (now.toEpochMilliseconds() - epochMillis) / 1000L
+    if (deltaSec < 0L) return absoluteTime(then)
+    return when {
+        deltaSec < 60L -> "just now"
+        deltaSec < 3600L -> "${deltaSec / 60L} min ago"
+        deltaSec < 86_400L -> "${deltaSec / 3600L} hr ago"
+        deltaSec < 86_400L * 7L -> "${deltaSec / 86_400L} day${if (deltaSec / 86_400L == 1L) "" else "s"} ago"
+        else -> absoluteTime(then)
+    }
+}
+
+private fun absoluteTime(instant: Instant): String {
+    val dt = instant.toLocalDateTime(TimeZone.currentSystemDefault())
+    return "%04d-%02d-%02d %02d:%02d".format(
+        dt.year, dt.monthNumber, dt.dayOfMonth, dt.hour, dt.minute,
+    )
 }
 
 @Composable
