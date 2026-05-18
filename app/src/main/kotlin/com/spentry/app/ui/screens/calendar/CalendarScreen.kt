@@ -102,7 +102,7 @@ fun CalendarScreen(
                 )
             }
             item {
-                SelectedDayHeader(state.selectedDate, state.selectedRows.size)
+                SelectedDayHeader(state)
             }
             if (state.selectedRows.isEmpty()) {
                 item {
@@ -260,17 +260,54 @@ private fun DayCellView(
 }
 
 @Composable
-private fun SelectedDayHeader(date: LocalDate, count: Int) {
+private fun SelectedDayHeader(state: CalendarUiState) {
+    val date = state.selectedDate
+    val cell = state.cells.firstOrNull { it.date == date }
+    val income = cell?.incomeMinor ?: 0L
+    val expense = cell?.expenseMinor ?: 0L
+    val count = state.selectedRows.size
+
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "${date.dayOfMonth} ${monthName(date.month)} ${date.year}",
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+            )
+            Spacer(Modifier.weight(1f))
+            Text(
+                if (count == 0) "No activity" else "$count transaction${if (count == 1) "" else "s"}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (income > 0L || expense > 0L) {
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                if (income > 0L) {
+                    DayTotalChip(
+                        label = "+${MoneyFormatter.format(Money(income, state.baseCurrency))}",
+                        color = IncomeGreen,
+                    )
+                }
+                if (expense > 0L) {
+                    DayTotalChip(
+                        label = "-${MoneyFormatter.format(Money(expense, state.baseCurrency))}",
+                        color = ExpenseRed,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DayTotalChip(label: String, color: Color) {
     Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(color))
+        Spacer(Modifier.width(6.dp))
         Text(
-            "${date.dayOfMonth} ${monthName(date.month)} ${date.year}",
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-        )
-        Spacer(Modifier.weight(1f))
-        Text(
-            if (count == 0) "No activity" else "$count transaction${if (count == 1) "" else "s"}",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            label,
+            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+            color = color,
         )
     }
 }
