@@ -13,12 +13,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -41,10 +43,13 @@ import com.spentry.app.ui.components.CategoryAvatar
 @Composable
 fun CategoriesScreen(
     onBack: () -> Unit,
+    onAddCategory: (CategoryKind) -> Unit,
+    onCategoryClick: (Long) -> Unit,
     viewModel: CategoriesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var kind by remember { mutableStateOf(CategoryKind.EXPENSE) }
+    var showArchived by remember { mutableStateOf(false) }
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
@@ -54,6 +59,11 @@ fun CategoriesScreen(
                 },
             )
         },
+        floatingActionButton = {
+            FloatingActionButton(onClick = { onAddCategory(kind) }) {
+                Icon(Icons.Default.Add, contentDescription = "Add category")
+            }
+        },
     ) { padding ->
         Column(
             modifier = Modifier
@@ -61,9 +71,9 @@ fun CategoriesScreen(
                 .padding(padding),
         ) {
             Row(
-                modifier = Modifier
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 FilterChip(
                     selected = kind == CategoryKind.EXPENSE,
@@ -75,26 +85,44 @@ fun CategoriesScreen(
                     onClick = { kind = CategoryKind.INCOME },
                     label = { Text("Income") },
                 )
+                Spacer(Modifier.weight(1f))
+                FilterChip(
+                    selected = showArchived,
+                    onClick = { showArchived = !showArchived },
+                    label = { Text("Archived") },
+                )
             }
+            val list = state.categories.filter { it.kind == kind && it.archived == showArchived }
             LazyColumn(
-                contentPadding = PaddingValues(16.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                val list = state.categories.filter { it.kind == kind && !it.archived }
-                items(list, key = { it.id }) { c ->
-                    Card(
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(),
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
+                if (list.isEmpty()) {
+                    item {
+                        Text(
+                            if (showArchived) "No archived categories." else "No categories yet. Tap + to add one.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 16.dp),
+                        )
+                    }
+                } else {
+                    items(list, key = { it.id }) { c ->
+                        Card(
+                            onClick = { onCategoryClick(c.id) },
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.cardColors(),
                         ) {
-                            CategoryAvatar(iconName = c.icon, colorArgb = c.colorArgb)
-                            Spacer(Modifier.width(12.dp))
-                            Text(c.name, style = MaterialTheme.typography.titleMedium)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                CategoryAvatar(iconName = c.icon, colorArgb = c.colorArgb)
+                                Spacer(Modifier.width(12.dp))
+                                Text(c.name, style = MaterialTheme.typography.titleMedium)
+                            }
                         }
                     }
                 }

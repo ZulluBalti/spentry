@@ -15,6 +15,15 @@ object Routes {
     fun editAccount(id: Long? = null) = if (id == null) "account/edit" else "account/edit?id=$id"
 
     const val Categories = "categories"
+    const val EditCategory = "category/edit?id={id}&kind={kind}"
+    fun editCategory(id: Long? = null, kind: String? = null): String {
+        val params = buildList {
+            if (id != null) add("id=$id")
+            if (kind != null) add("kind=$kind")
+        }
+        return if (params.isEmpty()) "category/edit" else "category/edit?" + params.joinToString("&")
+    }
+
     const val Budgets = "budgets"
     const val EditBudget = "budget/edit?id={id}"
     fun editBudget(id: Long? = null) = if (id == null) "budget/edit" else "budget/edit?id=$id"

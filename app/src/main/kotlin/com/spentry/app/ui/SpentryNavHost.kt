@@ -23,6 +23,7 @@ import com.spentry.app.ui.screens.budgets.BudgetsScreen
 import com.spentry.app.ui.screens.budgets.EditBudgetScreen
 import com.spentry.app.ui.screens.calendar.CalendarScreen
 import com.spentry.app.ui.screens.categories.CategoriesScreen
+import com.spentry.app.ui.screens.categories.EditCategoryScreen
 import com.spentry.app.ui.screens.debts.DebtsScreen
 import com.spentry.app.ui.screens.debts.EditDebtScreen
 import com.spentry.app.ui.screens.goals.EditGoalScreen
@@ -128,7 +129,23 @@ fun SpentryNavHost(
                 )
             }
             composable(Routes.Categories) {
-                CategoriesScreen(onBack = { navController.popBackStack() })
+                CategoriesScreen(
+                    onBack = { navController.popBackStack() },
+                    onAddCategory = { navController.navigate(Routes.editCategory(kind = it.name)) },
+                    onCategoryClick = { navController.navigate(Routes.editCategory(id = it)) },
+                )
+            }
+            composable(
+                route = Routes.EditCategory,
+                arguments = listOf(
+                    navArgument("id") { type = NavType.StringType; nullable = true; defaultValue = null },
+                    navArgument("kind") { type = NavType.StringType; nullable = true; defaultValue = null },
+                ),
+            ) {
+                EditCategoryScreen(
+                    onBack = { navController.popBackStack() },
+                    onSaved = { navController.popBackStack() },
+                )
             }
             composable(Routes.Settings) {
                 SettingsScreen(onBack = { navController.popBackStack() })
