@@ -21,9 +21,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Backspace
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
@@ -155,12 +159,14 @@ fun AddTransactionScreen(
                 singleLine = false,
                 maxLines = 3,
             )
-            OutlinedTextField(
-                value = state.tagsInput,
-                onValueChange = viewModel::setTagsInput,
-                label = { Text("Tags (comma separated)") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
+            TagPicker(
+                selected = state.selectedTags,
+                input = state.tagInput,
+                known = state.knownTags.map { it.name },
+                onInputChange = viewModel::setTagInput,
+                onAdd = viewModel::addTag,
+                onCommit = viewModel::commitTagInput,
+                onRemove = viewModel::removeTag,
             )
             Button(
                 onClick = viewModel::save,
@@ -390,6 +396,68 @@ private fun DatePickerField(date: LocalDate, onDateChange: (LocalDate) -> Unit) 
             dismissButton = { TextButton(onClick = { show = false }) { Text("Cancel") } },
         ) {
             DatePicker(state = pickerState)
+        }
+    }
+}
+
+@Composable
+private fun TagPicker(
+    selected: List<String>,
+    input: String,
+    known: List<String>,
+    onInputChange: (String) -> Unit,
+    onAdd: (String) -> Unit,
+    onCommit: () -> Unit,
+    onRemove: (String) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Tags", style = MaterialTheme.typography.labelLarge)
+
+        if (selected.isNotEmpty()) {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(selected, key = { it }) { name ->
+                    AssistChip(
+                        onClick = { onRemove(name) },
+                        label = { Text(name) },
+                        trailingIcon = {
+                            Icon(
+                                Icons.Default.Close,
+                                contentDescription = "Remove $name",
+                                modifier = Modifier.size(16.dp),
+                            )
+                        },
+                    )
+                }
+            }
+        }
+
+        OutlinedTextField(
+            value = input,
+            onValueChange = onInputChange,
+            label = { Text("Add tag") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { onCommit() }),
+        )
+
+        val suggestions = run {
+            val query = input.trim().lowercase()
+            known.asSequence()
+                .filter { tag -> selected.none { it.equals(tag, ignoreCase = true) } }
+                .filter { tag -> query.isEmpty() || tag.lowercase().contains(query) }
+                .take(8)
+                .toList()
+        }
+        if (suggestions.isNotEmpty()) {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(suggestions, key = { it }) { tag ->
+                    AssistChip(
+                        onClick = { onAdd(tag) },
+                        label = { Text(tag) },
+                    )
+                }
+            }
         }
     }
 }

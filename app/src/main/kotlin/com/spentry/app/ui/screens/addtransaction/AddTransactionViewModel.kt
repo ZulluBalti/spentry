@@ -5,9 +5,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.spentry.app.data.db.dao.AccountDao
 import com.spentry.app.data.db.dao.CategoryDao
+import com.spentry.app.data.db.dao.TagDao
 import com.spentry.app.data.db.dao.TransactionDao
 import com.spentry.app.data.db.entity.AccountEntity
 import com.spentry.app.data.db.entity.CategoryEntity
+import com.spentry.app.data.db.entity.TagEntity
 import com.spentry.app.data.settings.SettingsRepository
 import com.spentry.app.domain.model.CategoryKind
 import com.spentry.app.domain.model.TransactionType
@@ -34,7 +36,9 @@ data class AddTxUiState(
     val categoryId: Long? = null,
     val date: LocalDate = todayLocal(),
     val notes: String = "",
-    val tagsInput: String = "",
+    val selectedTags: List<String> = emptyList(),
+    val tagInput: String = "",
+    val knownTags: List<TagEntity> = emptyList(),
     val accounts: List<AccountEntity> = emptyList(),
     val categories: List<CategoryEntity> = emptyList(),
     val saved: Boolean = false,
@@ -60,6 +64,7 @@ class AddTransactionViewModel @Inject constructor(
     private val accountDao: AccountDao,
     private val categoryDao: CategoryDao,
     private val transactionDao: TransactionDao,
+    private val tagDao: TagDao,
     private val settings: SettingsRepository,
     private val addTransaction: AddTransactionUseCase,
 ) : ViewModel() {
@@ -73,7 +78,11 @@ class AddTransactionViewModel @Inject constructor(
             val base = settings.settings.first().baseCurrency
             val accts = accountDao.observeActive().first()
             val cats = categoryDao.observeAll().first()
+            val tags = tagDao.observeAll().first()
             val existing = txId?.let { transactionDao.getById(it) }
+            val existingTagNames: List<String> = if (txId != null) {
+                transactionDao.observeTagsForTransaction(txId).first().map { it.name }
+            } else emptyList()
             _state.update {
                 if (existing != null) {
                     it.copy(
@@ -86,6 +95,8 @@ class AddTransactionViewModel @Inject constructor(
                         categoryId = existing.categoryId,
                         date = existing.date,
                         notes = existing.notes ?: "",
+                        selectedTags = existingTagNames,
+                        knownTags = tags,
                         accounts = accts,
                         categories = cats,
                     )
@@ -94,6 +105,7 @@ class AddTransactionViewModel @Inject constructor(
                         loading = false,
                         currencyCode = accts.firstOrNull()?.currencyCode ?: base,
                         accountId = accts.firstOrNull()?.id,
+                        knownTags = tags,
                         accounts = accts,
                         categories = cats,
                     )
@@ -154,7 +166,29 @@ class AddTransactionViewModel @Inject constructor(
 
     fun setDate(date: LocalDate) { _state.update { it.copy(date = date) } }
     fun setNotes(notes: String) { _state.update { it.copy(notes = notes) } }
-    fun setTagsInput(text: String) { _state.update { it.copy(tagsInput = text) } }
+
+    fun setTagInput(text: String) { _state.update { it.copy(tagInput = text) } }
+
+    fun addTag(name: String) {
+        val normalized = name.trim()
+        if (normalized.isEmpty()) return
+        _state.update {
+            if (it.selectedTags.any { existing -> existing.equals(normalized, ignoreCase = true) }) {
+                it.copy(tagInput = "")
+            } else {
+                it.copy(selectedTags = it.selectedTags + normalized, tagInput = "")
+            }
+        }
+    }
+
+    fun removeTag(name: String) {
+        _state.update { it.copy(selectedTags = it.selectedTags.filterNot { t -> t == name }) }
+    }
+
+    fun commitTagInput() {
+        val current = _state.value.tagInput
+        if (current.isNotBlank()) addTag(current)
+    }
 
     fun save() {
         val s = _state.value
@@ -176,7 +210,10 @@ class AddTransactionViewModel @Inject constructor(
                         transferToAccountId = s.transferToAccountId,
                         date = s.date,
                         notes = s.notes.takeIf { it.isNotBlank() },
-                        tagNames = s.tagsInput.split(',').map { it.trim() }.filter { it.isNotEmpty() },
+                        tagNames = (s.selectedTags + listOfNotNull(s.tagInput.takeIf { it.isNotBlank() }))
+                            .map { it.trim() }
+                            .filter { it.isNotEmpty() }
+                            .distinctBy { it.lowercase() },
                     )
                 )
             }.fold(
