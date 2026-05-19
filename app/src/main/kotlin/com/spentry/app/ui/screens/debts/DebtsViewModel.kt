@@ -44,6 +44,10 @@ class DebtsViewModel @Inject constructor(
             )
         }
     }
+
+    fun delete(id: Long) {
+        viewModelScope.launch { debtDao.delete(id) }
+    }
 }
 
 data class EditDebtUiState(

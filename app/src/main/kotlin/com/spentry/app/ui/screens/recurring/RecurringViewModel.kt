@@ -61,4 +61,8 @@ class RecurringViewModel @Inject constructor(
             recurringDao.upsert(existing.copy(active = active))
         }
     }
+
+    fun delete(id: Long) {
+        viewModelScope.launch { recurringDao.delete(id) }
+    }
 }

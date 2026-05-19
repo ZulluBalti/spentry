@@ -32,6 +32,8 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -52,6 +54,8 @@ import com.spentry.app.core.money.Money
 import com.spentry.app.core.money.MoneyFormatter
 import com.spentry.app.domain.model.DebtDirection
 import com.spentry.app.ui.components.EmptyStateFill
+import com.spentry.app.ui.components.SwipeToDeleteRow
+import com.spentry.app.ui.components.rememberPendingDelete
 import com.spentry.app.ui.theme.ExpenseRed
 import com.spentry.app.ui.theme.IncomeGreen
 
@@ -64,6 +68,11 @@ fun DebtsScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var paying by remember { mutableStateOf<DebtEntity?>(null) }
+    val snackHost = remember { SnackbarHostState() }
+    val pendingDelete = rememberPendingDelete(snackHost)
+    val visibleDebts = remember(state.debts, pendingDelete.pending) {
+        state.debts.filter { it.id !in pendingDelete.pending }
+    }
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
@@ -78,8 +87,9 @@ fun DebtsScreen(
                 Icon(Icons.Default.Add, contentDescription = "New debt")
             }
         },
+        snackbarHost = { SnackbarHost(snackHost) },
     ) { padding ->
-        if (state.debts.isEmpty()) {
+        if (visibleDebts.isEmpty()) {
             EmptyStateFill(
                 icon = Icons.Default.CreditScore,
                 title = "No debts tracked",
@@ -92,11 +102,19 @@ fun DebtsScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(state.debts, key = { it.id }) { d ->
+                items(visibleDebts, key = { it.id }) { d ->
                     val progress = if (d.totalAmountMinor <= 0L) 0f
                         else (d.paidAmountMinor.toFloat() / d.totalAmountMinor.toFloat()).coerceIn(0f, 1f)
                     val accent = if (d.direction == DebtDirection.OWED_TO_ME) IncomeGreen else ExpenseRed
                     val tag = if (d.direction == DebtDirection.OWED_TO_ME) "Owed to me" else "I owe"
+                    SwipeToDeleteRow(
+                        cornerRadius = 20,
+                        onDelete = {
+                            pendingDelete.request(d.id, "Debt deleted") {
+                                viewModel.delete(d.id)
+                            }
+                        },
+                    ) {
                     Card(
                         onClick = { onEdit(d.id) },
                         shape = RoundedCornerShape(20.dp),
@@ -141,6 +159,7 @@ fun DebtsScreen(
                                 }
                             }
                         }
+                    }
                     }
                 }
             }

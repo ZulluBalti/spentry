@@ -38,6 +38,10 @@ class GoalsViewModel @Inject constructor(
             goalDao.upsert(goal.copy(savedAmountMinor = newSaved))
         }
     }
+
+    fun delete(id: Long) {
+        viewModelScope.launch { goalDao.delete(id) }
+    }
 }
 
 data class EditGoalUiState(

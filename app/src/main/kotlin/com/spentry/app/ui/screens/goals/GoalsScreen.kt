@@ -31,6 +31,8 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -51,6 +53,8 @@ import com.spentry.app.core.money.Money
 import com.spentry.app.core.money.MoneyFormatter
 import com.spentry.app.ui.components.CategoryAvatar
 import com.spentry.app.ui.components.EmptyStateFill
+import com.spentry.app.ui.components.SwipeToDeleteRow
+import com.spentry.app.ui.components.rememberPendingDelete
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -61,6 +65,11 @@ fun GoalsScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var contributing by remember { mutableStateOf<GoalEntity?>(null) }
+    val snackHost = remember { SnackbarHostState() }
+    val pendingDelete = rememberPendingDelete(snackHost)
+    val visibleGoals = remember(state.goals, pendingDelete.pending) {
+        state.goals.filter { it.id !in pendingDelete.pending }
+    }
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
@@ -75,8 +84,9 @@ fun GoalsScreen(
                 Icon(Icons.Default.Add, contentDescription = "New goal")
             }
         },
+        snackbarHost = { SnackbarHost(snackHost) },
     ) { padding ->
-        if (state.goals.isEmpty()) {
+        if (visibleGoals.isEmpty()) {
             EmptyStateFill(
                 icon = Icons.Default.Savings,
                 title = "No goals yet",
@@ -89,9 +99,17 @@ fun GoalsScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(state.goals, key = { it.id }) { g ->
+                items(visibleGoals, key = { it.id }) { g ->
                     val progress = if (g.targetAmountMinor <= 0L) 0f
                         else (g.savedAmountMinor.toFloat() / g.targetAmountMinor.toFloat()).coerceIn(0f, 1f)
+                    SwipeToDeleteRow(
+                        cornerRadius = 20,
+                        onDelete = {
+                            pendingDelete.request(g.id, "Goal deleted") {
+                                viewModel.delete(g.id)
+                            }
+                        },
+                    ) {
                     Card(
                         onClick = { onEdit(g.id) },
                         shape = RoundedCornerShape(20.dp),
@@ -137,6 +155,7 @@ fun GoalsScreen(
                                 )
                             }
                         }
+                    }
                     }
                 }
             }

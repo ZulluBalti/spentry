@@ -26,10 +26,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -42,6 +45,8 @@ import com.spentry.app.domain.model.RecurrenceFrequency
 import com.spentry.app.domain.model.TransactionType
 import com.spentry.app.ui.components.CategoryAvatar
 import com.spentry.app.ui.components.EmptyStateFill
+import com.spentry.app.ui.components.SwipeToDeleteRow
+import com.spentry.app.ui.components.rememberPendingDelete
 import com.spentry.app.ui.theme.ExpenseRed
 import com.spentry.app.ui.theme.IncomeGreen
 import com.spentry.app.ui.theme.TransferBlue
@@ -54,6 +59,11 @@ fun RecurringScreen(
     viewModel: RecurringViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val snackHost = remember { SnackbarHostState() }
+    val pendingDelete = rememberPendingDelete(snackHost)
+    val visibleRows = remember(state.rows, pendingDelete.pending) {
+        state.rows.filter { it.rule.id !in pendingDelete.pending }
+    }
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
@@ -68,8 +78,9 @@ fun RecurringScreen(
                 Icon(Icons.Default.Add, contentDescription = "New recurring rule")
             }
         },
+        snackbarHost = { SnackbarHost(snackHost) },
     ) { padding ->
-        if (state.rows.isEmpty()) {
+        if (visibleRows.isEmpty()) {
             EmptyStateFill(
                 icon = Icons.Default.Replay,
                 title = "No recurring rules",
@@ -82,12 +93,21 @@ fun RecurringScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(state.rows, key = { it.rule.id }) { row ->
-                    RecurringCard(
-                        row = row,
-                        onClick = { onEdit(row.rule.id) },
-                        onToggle = { viewModel.setActive(row.rule.id, it) },
-                    )
+                items(visibleRows, key = { it.rule.id }) { row ->
+                    SwipeToDeleteRow(
+                        cornerRadius = 20,
+                        onDelete = {
+                            pendingDelete.request(row.rule.id, "Rule deleted") {
+                                viewModel.delete(row.rule.id)
+                            }
+                        },
+                    ) {
+                        RecurringCard(
+                            row = row,
+                            onClick = { onEdit(row.rule.id) },
+                            onToggle = { viewModel.setActive(row.rule.id, it) },
+                        )
+                    }
                 }
             }
         }

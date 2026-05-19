@@ -28,9 +28,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -42,6 +45,8 @@ import com.spentry.app.core.money.MoneyFormatter
 import com.spentry.app.domain.model.BudgetPeriod
 import com.spentry.app.ui.components.CategoryAvatar
 import com.spentry.app.ui.components.EmptyStateFill
+import com.spentry.app.ui.components.SwipeToDeleteRow
+import com.spentry.app.ui.components.rememberPendingDelete
 import com.spentry.app.ui.theme.ExpenseRed
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -52,6 +57,11 @@ fun BudgetsScreen(
     viewModel: BudgetsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val snackHost = remember { SnackbarHostState() }
+    val pendingDelete = rememberPendingDelete(snackHost)
+    val visibleRows = remember(state.rows, pendingDelete.pending) {
+        state.rows.filter { it.budget.id !in pendingDelete.pending }
+    }
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
@@ -66,8 +76,9 @@ fun BudgetsScreen(
                 Icon(Icons.Default.Add, contentDescription = "New budget")
             }
         },
+        snackbarHost = { SnackbarHost(snackHost) },
     ) { padding ->
-        if (state.rows.isEmpty()) {
+        if (visibleRows.isEmpty()) {
             EmptyBudgets(padding)
         } else {
             LazyColumn(
@@ -77,8 +88,17 @@ fun BudgetsScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(state.rows, key = { it.budget.id }) { row ->
-                    BudgetCard(row = row, onClick = { onEdit(row.budget.id) })
+                items(visibleRows, key = { it.budget.id }) { row ->
+                    SwipeToDeleteRow(
+                        cornerRadius = 20,
+                        onDelete = {
+                            pendingDelete.request(row.budget.id, "Budget deleted") {
+                                viewModel.delete(row.budget.id)
+                            }
+                        },
+                    ) {
+                        BudgetCard(row = row, onClick = { onEdit(row.budget.id) })
+                    }
                 }
             }
         }

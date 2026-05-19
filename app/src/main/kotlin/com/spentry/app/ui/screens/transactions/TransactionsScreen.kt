@@ -21,7 +21,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.Badge
@@ -41,19 +40,14 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,7 +62,8 @@ import com.spentry.app.domain.model.TransactionType
 import com.spentry.app.ui.components.AmountText
 import com.spentry.app.ui.components.CategoryAvatar
 import com.spentry.app.ui.components.EmptyState
-import kotlinx.coroutines.launch
+import com.spentry.app.ui.components.SwipeToDeleteRow
+import com.spentry.app.ui.components.rememberPendingDelete
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -85,10 +80,9 @@ fun TransactionsScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     var showFilters by remember { mutableStateOf(false) }
     val snackHost = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
-    var pendingDeleteIds by remember { mutableStateOf(emptySet<Long>()) }
-    val visibleRows = remember(state.rows, pendingDeleteIds) {
-        state.rows.filter { it.tx.id !in pendingDeleteIds }
+    val pendingDelete = rememberPendingDelete(snackHost)
+    val visibleRows = remember(state.rows, pendingDelete.pending) {
+        state.rows.filter { it.tx.id !in pendingDelete.pending }
     }
 
     Box(
@@ -150,20 +144,8 @@ fun TransactionsScreen(
                 items(visibleRows, key = { it.tx.id }) { row ->
                     SwipeToDeleteRow(
                         onDelete = {
-                            val id = row.tx.id
-                            pendingDeleteIds = pendingDeleteIds + id
-                            scope.launch {
-                                val result = snackHost.showSnackbar(
-                                    message = "Transaction deleted",
-                                    actionLabel = "Undo",
-                                    withDismissAction = true,
-                                )
-                                if (result == SnackbarResult.ActionPerformed) {
-                                    pendingDeleteIds = pendingDeleteIds - id
-                                } else {
-                                    viewModel.deleteTransaction(id)
-                                    pendingDeleteIds = pendingDeleteIds - id
-                                }
+                            pendingDelete.request(row.tx.id, "Transaction deleted") {
+                                viewModel.deleteTransaction(row.tx.id)
                             }
                         },
                     ) {
@@ -225,48 +207,6 @@ fun TransactionsScreen(
             onReset = viewModel::resetFilter,
         )
     }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun SwipeToDeleteRow(
-    onDelete: () -> Unit,
-    content: @Composable () -> Unit,
-) {
-    val dismissState = rememberSwipeToDismissBoxState(
-        confirmValueChange = { value ->
-            if (value == SwipeToDismissBoxValue.EndToStart) {
-                onDelete()
-                true
-            } else false
-        },
-        // Require dragging ~40% of width before triggering — avoids accidental swipes.
-        positionalThreshold = { distance -> distance * 0.4f },
-    )
-    SwipeToDismissBox(
-        state = dismissState,
-        enableDismissFromStartToEnd = false,
-        enableDismissFromEndToStart = true,
-        backgroundContent = {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(vertical = 0.dp)
-                    .background(
-                        color = MaterialTheme.colorScheme.errorContainer,
-                        shape = RoundedCornerShape(16.dp),
-                    )
-                    .padding(horizontal = 20.dp),
-                contentAlignment = Alignment.CenterEnd,
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Delete,
-                    contentDescription = "Delete",
-                    tint = MaterialTheme.colorScheme.onErrorContainer,
-                )
-            }
-        },
-    ) { content() }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
