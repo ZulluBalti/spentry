@@ -17,7 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CreditScore
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
@@ -68,7 +68,7 @@ fun DebtsScreen(
             CenterAlignedTopAppBar(
                 title = { Text("Debts") },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "Back") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
                 },
             )
         },
@@ -208,7 +208,7 @@ private fun PaymentDialog(
         },
         confirmButton = {
             TextButton(
-                onClick = { if (canSave && parsed != null) onConfirm(parsed.amountMinor) },
+                onClick = { if (parsed != null) onConfirm(parsed.amountMinor) },
                 enabled = canSave,
             ) { Text("Record") }
         },

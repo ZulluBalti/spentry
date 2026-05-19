@@ -14,7 +14,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -56,7 +56,7 @@ fun FxRatesScreen(
             CenterAlignedTopAppBar(
                 title = { Text("Exchange rates") },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "Back") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
                 },
             )
         },
@@ -180,7 +180,7 @@ private fun RateEditDialog(
         },
         confirmButton = {
             TextButton(
-                onClick = { if (valid && parsed != null) onSave(parsed) },
+                onClick = { if (parsed != null) onSave(parsed) },
                 enabled = valid,
             ) { Text("Save") }
         },

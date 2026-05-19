@@ -27,7 +27,7 @@ import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Spa
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Subscriptions
-import androidx.compose.material.icons.filled.TrendingUp
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.Wallet
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -50,7 +50,7 @@ private val map: Map<String, ImageVector> = mapOf(
     "Work" to Icons.Default.Work,
     "Star" to Icons.Default.Star,
     "Laptop" to Icons.Default.Laptop,
-    "TrendingUp" to Icons.Default.TrendingUp,
+    "TrendingUp" to Icons.AutoMirrored.Filled.TrendingUp,
     "Replay" to Icons.Default.Replay,
     "Redeem" to Icons.Default.Redeem,
     "Pets" to Icons.Default.Pets,

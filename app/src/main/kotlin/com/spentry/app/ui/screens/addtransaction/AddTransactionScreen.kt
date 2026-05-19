@@ -23,8 +23,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Backspace
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
@@ -112,7 +112,7 @@ fun AddTransactionScreen(
                 title = { Text(if (state.editing) "Edit transaction" else "New transaction") },
                 navigationIcon = {
                     IconButton(onClick = onClose) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Close")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Close")
                     }
                 },
                 actions = {
@@ -318,7 +318,7 @@ private fun KeyButton(key: String, modifier: Modifier = Modifier, onClick: () ->
     ) {
         Box(contentAlignment = Alignment.Center) {
             if (key == "⌫") {
-                Icon(Icons.Default.Backspace, contentDescription = "Backspace")
+                Icon(Icons.AutoMirrored.Filled.Backspace, contentDescription = "Backspace")
             } else {
                 Text(key, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold))
             }
