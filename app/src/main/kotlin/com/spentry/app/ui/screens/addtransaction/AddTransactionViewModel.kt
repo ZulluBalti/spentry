@@ -28,6 +28,7 @@ import javax.inject.Inject
 
 data class AddTxUiState(
     val loading: Boolean = true,
+    val editing: Boolean = false,
     val type: TransactionType = TransactionType.EXPENSE,
     val amountMinor: Long = 0L,
     val currencyCode: String = "USD",
@@ -42,6 +43,7 @@ data class AddTxUiState(
     val accounts: List<AccountEntity> = emptyList(),
     val categories: List<CategoryEntity> = emptyList(),
     val saved: Boolean = false,
+    val deleted: Boolean = false,
     val error: String? = null,
 ) {
     val canSave: Boolean
@@ -87,6 +89,7 @@ class AddTransactionViewModel @Inject constructor(
                 if (existing != null) {
                     it.copy(
                         loading = false,
+                        editing = true,
                         type = existing.type,
                         amountMinor = existing.amountMinor,
                         currencyCode = existing.currencyCode,
@@ -224,4 +227,48 @@ class AddTransactionViewModel @Inject constructor(
     }
 
     fun consumeError() { _state.update { it.copy(error = null) } }
+
+    fun deleteCurrent() {
+        val id = txId ?: return
+        viewModelScope.launch {
+            runCatching { transactionDao.delete(id) }
+                .fold(
+                    onSuccess = { _state.update { it.copy(deleted = true) } },
+                    onFailure = { e -> _state.update { it.copy(error = e.message ?: "Failed to delete") } },
+                )
+        }
+    }
+
+    fun duplicate() {
+        val s = _state.value
+        val accountId = s.accountId
+        if (!s.canSave || accountId == null) {
+            _state.update { it.copy(error = "Fill in amount, account, and category.") }
+            return
+        }
+        viewModelScope.launch {
+            runCatching {
+                addTransaction(
+                    TransactionDraft(
+                        id = 0L,
+                        type = s.type,
+                        amountMinor = s.amountMinor,
+                        currencyCode = s.currencyCode,
+                        accountId = accountId,
+                        categoryId = s.categoryId,
+                        transferToAccountId = s.transferToAccountId,
+                        date = todayLocal(),
+                        notes = s.notes.takeIf { it.isNotBlank() },
+                        tagNames = s.selectedTags
+                            .map { it.trim() }
+                            .filter { it.isNotEmpty() }
+                            .distinctBy { it.lowercase() },
+                    )
+                )
+            }.fold(
+                onSuccess = { _state.update { it.copy(saved = true) } },
+                onFailure = { e -> _state.update { it.copy(error = e.message ?: "Failed to duplicate") } },
+            )
+        }
+    }
 }
