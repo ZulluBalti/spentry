@@ -9,7 +9,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Spent today"
+        android:text="@string/widget_spent_today"
         android:textSize="12sp"
         android:textColor="@color/widget_today_label"
         android:fontFamily="sans-serif-medium" />
@@ -18,7 +18,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
-        android:text="$0.00"
+        android:text="@string/widget_preview_amount"
         android:textSize="22sp"
         android:textColor="#E53E5E"
         android:textStyle="bold" />
@@ -35,7 +35,7 @@
             android:layout_height="36dp"
             android:background="@drawable/widget_quick_add_pill"
             android:gravity="center"
-            android:text="+ Add"
+            android:text="@string/widget_quick_add"
             android:textColor="#FFFFFF"
             android:textSize="13sp"
             android:textStyle="bold" />
