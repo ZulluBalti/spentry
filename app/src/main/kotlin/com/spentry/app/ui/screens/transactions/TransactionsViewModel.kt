@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -70,7 +71,7 @@ data class TransactionsUiState(
 
 @HiltViewModel
 class TransactionsViewModel @Inject constructor(
-    transactionDao: TransactionDao,
+    private val transactionDao: TransactionDao,
     categoryDao: CategoryDao,
     accountDao: AccountDao,
     tagDao: TagDao,
@@ -81,6 +82,10 @@ class TransactionsViewModel @Inject constructor(
     fun setQuery(q: String) = filterFlow.update { it.copy(query = q) }
     fun updateFilter(transform: (TxFilter) -> TxFilter) = filterFlow.update(transform)
     fun resetFilter() = filterFlow.update { TxFilter(query = it.query) }
+
+    fun deleteTransaction(id: Long) {
+        viewModelScope.launch { transactionDao.delete(id) }
+    }
 
     private data class TagsBundle(
         val tags: List<TagEntity>,
