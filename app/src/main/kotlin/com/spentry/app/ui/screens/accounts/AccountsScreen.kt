@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Card
@@ -40,6 +41,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.spentry.app.core.money.Money
 import com.spentry.app.core.money.MoneyFormatter
 import com.spentry.app.ui.components.CategoryAvatar
+import com.spentry.app.ui.components.EmptyState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -74,10 +76,10 @@ fun AccountsScreen(
         ) {
             if (state.accounts.isEmpty()) {
                 item {
-                    Text(
-                        "No accounts yet. Tap + to create your first one.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    EmptyState(
+                        icon = Icons.Default.AccountBalanceWallet,
+                        title = "No accounts yet",
+                        subtitle = "Tap + to create your first wallet, bank, or card.",
                     )
                 }
             } else {

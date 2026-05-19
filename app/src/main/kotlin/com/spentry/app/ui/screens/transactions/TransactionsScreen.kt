@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
@@ -56,6 +57,7 @@ import com.spentry.app.core.money.toMajorString
 import com.spentry.app.domain.model.TransactionType
 import com.spentry.app.ui.components.AmountText
 import com.spentry.app.ui.components.CategoryAvatar
+import com.spentry.app.ui.components.EmptyState
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -114,8 +116,17 @@ fun TransactionsScreen(
         ) {
             if (state.rows.isEmpty()) {
                 item {
-                    Spacer(Modifier.padding(24.dp))
-                    Text("No transactions match.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    val anyFilter = state.filter.activeCount > 0 || state.filter.query.isNotEmpty()
+                    EmptyState(
+                        icon = if (anyFilter) Icons.Default.SearchOff else Icons.Default.FilterList,
+                        title = if (anyFilter) "No matches" else "No transactions yet",
+                        subtitle = if (anyFilter) "Try clearing the search or filters above."
+                            else "Activity will show up here as you log it.",
+                        actionLabel = if (anyFilter) "Clear filters" else null,
+                        onAction = if (anyFilter) {
+                            { viewModel.resetFilter(); viewModel.setQuery("") }
+                        } else null,
+                    )
                 }
             } else {
                 items(state.rows, key = { it.tx.id }) { row ->

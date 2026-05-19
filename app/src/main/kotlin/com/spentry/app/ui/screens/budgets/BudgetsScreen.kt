@@ -41,6 +41,7 @@ import com.spentry.app.core.money.Money
 import com.spentry.app.core.money.MoneyFormatter
 import com.spentry.app.domain.model.BudgetPeriod
 import com.spentry.app.ui.components.CategoryAvatar
+import com.spentry.app.ui.components.EmptyStateFill
 import com.spentry.app.ui.theme.ExpenseRed
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -145,15 +146,10 @@ private fun BudgetCard(row: BudgetRow, onClick: () -> Unit) {
 
 @Composable
 private fun EmptyBudgets(padding: PaddingValues) {
-    Box(Modifier.fillMaxSize().padding(padding).padding(24.dp), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Icon(Icons.Default.PieChart, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            Text("No budgets yet", style = MaterialTheme.typography.titleMedium)
-            Text(
-                "Tap + to set a monthly or weekly limit. We'll track spending against it for you.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
+    EmptyStateFill(
+        icon = Icons.Default.PieChart,
+        title = "No budgets yet",
+        subtitle = "Tap + to set a monthly or weekly limit. We'll track spending against it for you.",
+        modifier = Modifier.padding(padding),
+    )
 }

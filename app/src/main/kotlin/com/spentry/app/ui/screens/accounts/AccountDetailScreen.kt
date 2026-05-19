@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -41,6 +42,7 @@ import com.spentry.app.core.money.MoneyFormatter
 import com.spentry.app.domain.model.TransactionType
 import com.spentry.app.ui.components.AmountText
 import com.spentry.app.ui.components.CategoryAvatar
+import com.spentry.app.ui.components.EmptyState
 import com.spentry.app.ui.components.HeroSurface
 import com.spentry.app.ui.theme.ExpenseRed
 import com.spentry.app.ui.theme.IncomeGreen
@@ -101,10 +103,10 @@ fun AccountDetailScreen(
             }
             if (state.transactions.isEmpty()) {
                 item {
-                    Text(
-                        "No transactions on this account yet.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    EmptyState(
+                        icon = Icons.Default.ReceiptLong,
+                        title = "No transactions yet",
+                        subtitle = "Activity on this account will show up here.",
                     )
                 }
             } else {

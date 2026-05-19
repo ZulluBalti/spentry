@@ -41,6 +41,7 @@ import com.spentry.app.core.money.MoneyFormatter
 import com.spentry.app.domain.model.RecurrenceFrequency
 import com.spentry.app.domain.model.TransactionType
 import com.spentry.app.ui.components.CategoryAvatar
+import com.spentry.app.ui.components.EmptyStateFill
 import com.spentry.app.ui.theme.ExpenseRed
 import com.spentry.app.ui.theme.IncomeGreen
 import com.spentry.app.ui.theme.TransferBlue
@@ -69,23 +70,12 @@ fun RecurringScreen(
         },
     ) { padding ->
         if (state.rows.isEmpty()) {
-            Box(
-                Modifier.fillMaxSize().padding(padding).padding(24.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Icon(Icons.Default.Replay, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Text("No recurring rules", style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        "Tap + to schedule subscriptions, rent, or salary. We'll auto-create them on time.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
+            EmptyStateFill(
+                icon = Icons.Default.Replay,
+                title = "No recurring rules",
+                subtitle = "Tap + to schedule subscriptions, rent, or salary. We'll auto-create them on time.",
+                modifier = Modifier.padding(padding),
+            )
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(padding),

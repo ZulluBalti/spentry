@@ -44,7 +44,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.spentry.app.core.money.MoneyFormatter
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PieChart
 import com.spentry.app.ui.components.CategoryAvatar
+import com.spentry.app.ui.components.EmptyState
 import com.spentry.app.ui.components.HeroSurface
 import com.spentry.app.ui.theme.ExpenseRed
 import com.spentry.app.ui.theme.IncomeGreen
@@ -108,7 +111,11 @@ fun AnalyticsScreen(
         if (state.expenseByCategory.isNotEmpty()) {
             DonutCard(state)
         } else {
-            EmptyCard(text = "No expenses in this range yet.")
+            EmptyState(
+                icon = Icons.Default.PieChart,
+                title = "No expenses yet",
+                subtitle = "Charts will populate once this range has expenses.",
+            )
         }
 
         if (state.daily.isNotEmpty()) {
@@ -150,17 +157,6 @@ private fun RangeSelector(current: AnalyticsRange, onSelect: (AnalyticsRange) ->
     }
 }
 
-@Composable
-private fun EmptyCard(text: String) {
-    Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors()) {
-        Box(
-            Modifier.fillMaxWidth().padding(28.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}
 
 @Composable
 private fun DonutCard(state: AnalyticsUiState) {

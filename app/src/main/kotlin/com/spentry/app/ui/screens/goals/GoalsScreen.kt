@@ -50,6 +50,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.spentry.app.core.money.Money
 import com.spentry.app.core.money.MoneyFormatter
 import com.spentry.app.ui.components.CategoryAvatar
+import com.spentry.app.ui.components.EmptyStateFill
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -76,23 +77,12 @@ fun GoalsScreen(
         },
     ) { padding ->
         if (state.goals.isEmpty()) {
-            Box(
-                Modifier.fillMaxSize().padding(padding).padding(24.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Icon(Icons.Default.Savings, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Text("No goals yet", style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        "Tap + to set a savings target. Add to it whenever you put money aside.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
+            EmptyStateFill(
+                icon = Icons.Default.Savings,
+                title = "No goals yet",
+                subtitle = "Tap + to set a savings target. Add to it whenever you put money aside.",
+                modifier = Modifier.padding(padding),
+            )
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(padding),

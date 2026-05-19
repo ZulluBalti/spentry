@@ -51,6 +51,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.spentry.app.core.money.Money
 import com.spentry.app.core.money.MoneyFormatter
 import com.spentry.app.domain.model.DebtDirection
+import com.spentry.app.ui.components.EmptyStateFill
 import com.spentry.app.ui.theme.ExpenseRed
 import com.spentry.app.ui.theme.IncomeGreen
 
@@ -79,23 +80,12 @@ fun DebtsScreen(
         },
     ) { padding ->
         if (state.debts.isEmpty()) {
-            Box(
-                Modifier.fillMaxSize().padding(padding).padding(24.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Icon(Icons.Default.CreditScore, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Text("No debts tracked", style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        "Tap + to record money owed to you or by you.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
+            EmptyStateFill(
+                icon = Icons.Default.CreditScore,
+                title = "No debts tracked",
+                subtitle = "Tap + to record money owed to you or by you.",
+                modifier = Modifier.padding(padding),
+            )
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(padding),

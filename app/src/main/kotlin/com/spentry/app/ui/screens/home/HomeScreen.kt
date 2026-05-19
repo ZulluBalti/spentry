@@ -1,7 +1,6 @@
 package com.spentry.app.ui.screens.home
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -29,15 +28,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.spentry.app.core.money.Money
 import com.spentry.app.core.money.MoneyFormatter
+import androidx.compose.material.icons.filled.ReceiptLong
 import com.spentry.app.ui.components.AmountText
 import com.spentry.app.ui.components.CategoryAvatar
+import com.spentry.app.ui.components.EmptyState
 import com.spentry.app.ui.components.HeroSurface
 
 @Composable
@@ -95,7 +95,11 @@ fun HomeScreen(
         }
         if (state.recent.isEmpty() && !state.loading) {
             item {
-                EmptyHint("No transactions yet. Tap the + button to log your first one.")
+                EmptyState(
+                    icon = Icons.Default.ReceiptLong,
+                    title = "No transactions yet",
+                    subtitle = "Tap the + button to log your first one.",
+                )
             }
         } else {
             items(state.recent, key = { it.tx.id }) { row ->
@@ -270,15 +274,3 @@ private fun TransactionRowItem(row: TransactionRow, onClick: () -> Unit) {
     }
 }
 
-@Composable
-private fun EmptyHint(text: String) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .padding(24.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
