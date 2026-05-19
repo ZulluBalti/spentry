@@ -23,6 +23,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,10 +45,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.spentry.app.core.money.MoneyFormatter
 import com.spentry.app.ui.components.CategoryAvatar
-import com.spentry.app.ui.components.GradientCard
+import com.spentry.app.ui.components.HeroSurface
 import com.spentry.app.ui.theme.ExpenseRed
 import com.spentry.app.ui.theme.IncomeGreen
-import com.spentry.app.ui.theme.SpentryGradients
 
 private val DonutPalette = listOf(
     Color(0xFF7C5CFF), Color(0xFFFF6BB5), Color(0xFF3DDC97), Color(0xFFFFC857),
@@ -74,21 +74,20 @@ fun AnalyticsScreen(
             ),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        GradientCard(
-            colors = SpentryGradients.Aurora,
+        HeroSurface(
             modifier = Modifier.fillMaxWidth(),
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentPadding = 20.dp,
         ) {
             Column {
                 Text(
                     "Insights",
-                    color = Color.White,
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
                     "${state.from} → ${state.to}",
-                    color = Color.White.copy(alpha = 0.85f),
+                    color = LocalContentColor.current.copy(alpha = 0.75f),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Spacer(Modifier.height(14.dp))
@@ -125,11 +124,14 @@ fun AnalyticsScreen(
 @Composable
 private fun HeroStat(label: String, value: String) {
     Column {
-        Text(label, color = Color.White.copy(alpha = 0.8f), style = MaterialTheme.typography.bodySmall)
+        Text(
+            label,
+            color = LocalContentColor.current.copy(alpha = 0.75f),
+            style = MaterialTheme.typography.bodySmall,
+        )
         Spacer(Modifier.height(2.dp))
         Text(
             value,
-            color = Color.White,
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
         )
     }

@@ -23,6 +23,7 @@ import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -40,10 +41,9 @@ import com.spentry.app.core.money.MoneyFormatter
 import com.spentry.app.domain.model.TransactionType
 import com.spentry.app.ui.components.AmountText
 import com.spentry.app.ui.components.CategoryAvatar
-import com.spentry.app.ui.components.GradientCard
+import com.spentry.app.ui.components.HeroSurface
 import com.spentry.app.ui.theme.ExpenseRed
 import com.spentry.app.ui.theme.IncomeGreen
-import com.spentry.app.ui.theme.SpentryGradients
 import com.spentry.app.ui.theme.TransferBlue
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -121,9 +121,9 @@ fun AccountDetailScreen(
 
 @Composable
 private fun HeroCard(account: com.spentry.app.data.db.dao.AccountWithBalance) {
-    GradientCard(
-        colors = SpentryGradients.Hero,
+    HeroSurface(
         modifier = Modifier.fillMaxWidth(),
+        containerColor = MaterialTheme.colorScheme.primaryContainer,
         contentPadding = 24.dp,
     ) {
         Column {
@@ -133,12 +133,11 @@ private fun HeroCard(account: com.spentry.app.data.db.dao.AccountWithBalance) {
                 Column(Modifier.weight(1f)) {
                     Text(
                         account.name,
-                        color = Color.White,
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                     )
                     Text(
                         account.currencyCode,
-                        color = Color.White.copy(alpha = 0.8f),
+                        color = LocalContentColor.current.copy(alpha = 0.75f),
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
@@ -146,19 +145,18 @@ private fun HeroCard(account: com.spentry.app.data.db.dao.AccountWithBalance) {
             Spacer(Modifier.height(16.dp))
             Text(
                 "Current balance",
-                color = Color.White.copy(alpha = 0.85f),
+                color = LocalContentColor.current.copy(alpha = 0.8f),
                 style = MaterialTheme.typography.labelLarge,
             )
             Spacer(Modifier.height(4.dp))
             Text(
                 MoneyFormatter.format(Money(account.balanceMinor, account.currencyCode)),
-                color = Color.White,
                 style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold),
             )
             Spacer(Modifier.height(8.dp))
             Text(
                 "Starting: ${MoneyFormatter.format(Money(account.initialBalanceMinor, account.currencyCode))}",
-                color = Color.White.copy(alpha = 0.8f),
+                color = LocalContentColor.current.copy(alpha = 0.75f),
                 style = MaterialTheme.typography.bodySmall,
             )
         }

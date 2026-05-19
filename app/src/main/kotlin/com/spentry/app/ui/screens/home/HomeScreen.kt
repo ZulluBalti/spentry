@@ -22,6 +22,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,7 +30,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -38,8 +38,7 @@ import com.spentry.app.core.money.Money
 import com.spentry.app.core.money.MoneyFormatter
 import com.spentry.app.ui.components.AmountText
 import com.spentry.app.ui.components.CategoryAvatar
-import com.spentry.app.ui.components.GradientCard
-import com.spentry.app.ui.theme.SpentryGradients
+import com.spentry.app.ui.components.HeroSurface
 
 @Composable
 fun HomeScreen(
@@ -108,17 +107,19 @@ fun HomeScreen(
 
 @Composable
 private fun HeroCard(state: HomeUiState) {
-    GradientCard(
-        colors = SpentryGradients.Hero,
+    HeroSurface(
         modifier = Modifier.fillMaxWidth(),
         contentPadding = 24.dp,
     ) {
         Column {
-            Text("Total balance", color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.labelLarge)
+            Text(
+                "Total balance",
+                color = LocalContentColor.current.copy(alpha = 0.8f),
+                style = MaterialTheme.typography.labelLarge,
+            )
             Spacer(Modifier.height(6.dp))
             Text(
                 text = MoneyFormatter.format(state.totalBalance),
-                color = Color.White,
                 style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold),
             )
             Spacer(Modifier.height(16.dp))
@@ -133,36 +134,54 @@ private fun HeroCard(state: HomeUiState) {
 @Composable
 private fun MiniStat(label: String, value: String) {
     Column {
-        Text(label, color = Color.White.copy(alpha = 0.80f), style = MaterialTheme.typography.labelMedium)
-        Text(value, color = Color.White, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold))
+        Text(
+            label,
+            color = LocalContentColor.current.copy(alpha = 0.75f),
+            style = MaterialTheme.typography.labelMedium,
+        )
+        Text(value, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold))
     }
 }
 
 @Composable
 private fun MonthSummaryRow(state: HomeUiState) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        GradientCard(
-            colors = SpentryGradients.Income,
+        HeroSurface(
             modifier = Modifier.weight(1f),
+            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
             cornerRadius = 18.dp,
             contentPadding = 16.dp,
         ) {
             Column {
-                Text("Income this month", color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.labelMedium)
+                Text(
+                    "Income this month",
+                    color = LocalContentColor.current.copy(alpha = 0.75f),
+                    style = MaterialTheme.typography.labelMedium,
+                )
                 Spacer(Modifier.height(4.dp))
-                Text(MoneyFormatter.format(state.monthIncome), color = Color.White, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold))
+                Text(
+                    MoneyFormatter.format(state.monthIncome),
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                )
             }
         }
-        GradientCard(
-            colors = SpentryGradients.Expense,
+        HeroSurface(
             modifier = Modifier.weight(1f),
+            containerColor = MaterialTheme.colorScheme.errorContainer,
             cornerRadius = 18.dp,
             contentPadding = 16.dp,
         ) {
             Column {
-                Text("Spent this month", color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.labelMedium)
+                Text(
+                    "Spent this month",
+                    color = LocalContentColor.current.copy(alpha = 0.75f),
+                    style = MaterialTheme.typography.labelMedium,
+                )
                 Spacer(Modifier.height(4.dp))
-                Text(MoneyFormatter.format(state.monthExpense), color = Color.White, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold))
+                Text(
+                    MoneyFormatter.format(state.monthExpense),
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                )
             }
         }
     }

@@ -26,7 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -35,8 +34,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.spentry.app.core.money.Money
 import com.spentry.app.ui.components.CurrencySelectorField
-import com.spentry.app.ui.components.GradientCard
-import com.spentry.app.ui.theme.SpentryGradients
+import com.spentry.app.ui.components.HeroSurface
 
 @Composable
 fun OnboardingScreen(
@@ -56,15 +54,18 @@ fun OnboardingScreen(
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         Spacer(Modifier.height(24.dp))
-        GradientCard(
-            colors = SpentryGradients.Hero,
+        HeroSurface(
             modifier = Modifier.fillMaxWidth(),
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentPadding = 24.dp,
         ) {
             Column {
-                Text("Welcome to Spentry", color = Color.White, style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold))
+                Text(
+                    "Welcome to Spentry",
+                    style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+                )
                 Spacer(Modifier.height(6.dp))
-                Text("Track money, your way. Offline. Open source. No accounts.", color = Color.White.copy(alpha = 0.9f))
+                Text("Track money, your way. Offline. Open source. No accounts.")
             }
         }
 

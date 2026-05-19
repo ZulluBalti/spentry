@@ -31,6 +31,7 @@ import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -48,10 +49,9 @@ import com.spentry.app.core.money.Money
 import com.spentry.app.core.money.MoneyFormatter
 import com.spentry.app.ui.components.AmountText
 import com.spentry.app.ui.components.CategoryAvatar
-import com.spentry.app.ui.components.GradientCard
+import com.spentry.app.ui.components.HeroSurface
 import com.spentry.app.ui.theme.ExpenseRed
 import com.spentry.app.ui.theme.IncomeGreen
-import com.spentry.app.ui.theme.SpentryGradients
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
 
@@ -120,15 +120,14 @@ fun CalendarScreen(
 @Composable
 private fun MonthHeroCard(state: CalendarUiState) {
     val net = state.monthIncome.amountMinor - state.monthExpense.amountMinor
-    GradientCard(
-        colors = SpentryGradients.Berry,
+    HeroSurface(
         modifier = Modifier.fillMaxWidth(),
+        containerColor = MaterialTheme.colorScheme.primaryContainer,
         contentPadding = 20.dp,
     ) {
         Column {
             Text(
                 "${monthName(state.visibleMonth.month)} ${state.visibleMonth.year}",
-                color = Color.White,
                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
             )
             Spacer(Modifier.height(12.dp))
@@ -148,9 +147,13 @@ private fun MonthHeroCard(state: CalendarUiState) {
 @Composable
 private fun HeroStat(label: String, value: String) {
     Column {
-        Text(label, color = Color.White.copy(alpha = 0.8f), style = MaterialTheme.typography.bodySmall)
+        Text(
+            label,
+            color = LocalContentColor.current.copy(alpha = 0.75f),
+            style = MaterialTheme.typography.bodySmall,
+        )
         Spacer(Modifier.height(2.dp))
-        Text(value, color = Color.White, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold))
+        Text(value, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold))
     }
 }
 
