@@ -51,6 +51,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.spentry.app.core.money.Money
 import com.spentry.app.core.money.MoneyFormatter
+import com.spentry.app.core.time.formatRelative
+import com.spentry.app.core.time.today
 import com.spentry.app.ui.components.CategoryAvatar
 import com.spentry.app.ui.components.EmptyStateFill
 import com.spentry.app.ui.components.SwipeToDeleteRow
@@ -70,6 +72,7 @@ fun GoalsScreen(
     val visibleGoals = remember(state.goals, pendingDelete.pending) {
         state.goals.filter { it.id !in pendingDelete.pending }
     }
+    val todayDate = remember { today() }
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
@@ -123,7 +126,7 @@ fun GoalsScreen(
                                     Text(g.name, style = MaterialTheme.typography.titleMedium)
                                     if (g.deadline != null) {
                                         Text(
-                                            "By ${g.deadline}",
+                                            "By ${g.deadline.formatRelative(todayDate)}",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )

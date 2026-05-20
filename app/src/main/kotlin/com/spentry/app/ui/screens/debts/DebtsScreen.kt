@@ -52,6 +52,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.spentry.app.core.money.Money
 import com.spentry.app.core.money.MoneyFormatter
+import com.spentry.app.core.time.formatRelative
+import com.spentry.app.core.time.today
 import com.spentry.app.domain.model.DebtDirection
 import com.spentry.app.ui.components.EmptyStateFill
 import com.spentry.app.ui.components.SwipeToDeleteRow
@@ -73,6 +75,7 @@ fun DebtsScreen(
     val visibleDebts = remember(state.debts, pendingDelete.pending) {
         state.debts.filter { it.id !in pendingDelete.pending }
     }
+    val todayDate = remember { today() }
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
@@ -152,7 +155,7 @@ fun DebtsScreen(
                                     AssistChip(onClick = {}, label = { Text("Settled") })
                                 } else if (d.dueDate != null) {
                                     Text(
-                                        "Due ${d.dueDate}",
+                                        "Due ${d.dueDate.formatRelative(todayDate)}",
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )

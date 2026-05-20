@@ -41,6 +41,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.spentry.app.core.money.Money
 import com.spentry.app.core.money.MoneyFormatter
+import com.spentry.app.core.time.formatRelative
+import com.spentry.app.core.time.today
 import com.spentry.app.domain.model.RecurrenceFrequency
 import com.spentry.app.domain.model.TransactionType
 import com.spentry.app.ui.components.CategoryAvatar
@@ -64,6 +66,7 @@ fun RecurringScreen(
     val visibleRows = remember(state.rows, pendingDelete.pending) {
         state.rows.filter { it.rule.id !in pendingDelete.pending }
     }
+    val todayDate = remember { today() }
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
@@ -104,6 +107,7 @@ fun RecurringScreen(
                     ) {
                         RecurringCard(
                             row = row,
+                            today = todayDate,
                             onClick = { onEdit(row.rule.id) },
                             onToggle = { viewModel.setActive(row.rule.id, it) },
                         )
@@ -117,6 +121,7 @@ fun RecurringScreen(
 @Composable
 private fun RecurringCard(
     row: RecurringRow,
+    today: kotlinx.datetime.LocalDate,
     onClick: () -> Unit,
     onToggle: (Boolean) -> Unit,
 ) {
@@ -162,7 +167,7 @@ private fun RecurringCard(
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "$freqLabel · next ${r.nextRunDate}",
+                    "$freqLabel · next ${r.nextRunDate.formatRelative(today)}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

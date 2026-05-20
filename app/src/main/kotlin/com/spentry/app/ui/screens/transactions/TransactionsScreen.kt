@@ -58,6 +58,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.spentry.app.core.money.Money
 import com.spentry.app.core.money.toMajorString
+import com.spentry.app.core.time.formatLong
 import com.spentry.app.core.time.formatRelative
 import com.spentry.app.core.time.today
 import com.spentry.app.domain.model.TransactionType
@@ -402,7 +403,7 @@ private fun DateField(
         Spacer(Modifier.width(8.dp))
         Column {
             Text(label, style = MaterialTheme.typography.labelSmall)
-            Text(date?.toString() ?: "Any", style = MaterialTheme.typography.bodyMedium)
+            Text(date?.formatLong() ?: "Any", style = MaterialTheme.typography.bodyMedium)
         }
         if (date != null) {
             Spacer(Modifier.width(4.dp))

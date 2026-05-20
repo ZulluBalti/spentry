@@ -5,6 +5,7 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toLocalDateTime
 import java.time.format.DateTimeFormatter
@@ -18,6 +19,7 @@ fun today(): LocalDate =
 fun LocalDate.formatRelative(today: LocalDate = today()): String = when (this) {
     today -> "Today"
     today.minus(1, DateTimeUnit.DAY) -> "Yesterday"
+    today.plus(1, DateTimeUnit.DAY) -> "Tomorrow"
     else -> formatShortOrLong(today)
 }
 

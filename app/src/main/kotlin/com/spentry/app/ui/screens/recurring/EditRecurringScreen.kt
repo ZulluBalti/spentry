@@ -58,6 +58,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.spentry.app.core.money.Money
 import com.spentry.app.core.money.toMajorString
+import com.spentry.app.core.time.formatLong
 import com.spentry.app.data.db.entity.AccountEntity
 import com.spentry.app.data.db.entity.CategoryEntity
 import com.spentry.app.domain.model.CategoryKind
@@ -296,7 +297,7 @@ private fun DateRow(
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(date?.toString() ?: "—", style = MaterialTheme.typography.bodyLarge)
+            Text(date?.formatLong() ?: "—", style = MaterialTheme.typography.bodyLarge)
         }
         if (allowClear && date != null) {
             IconButton(onClick = { onChange(null) }) {
