@@ -73,6 +73,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.spentry.app.core.money.Money
 import com.spentry.app.core.money.MoneyFormatter
+import com.spentry.app.core.time.formatLong
 import com.spentry.app.domain.model.TransactionType
 import com.spentry.app.ui.components.CategoryAvatar
 import kotlinx.datetime.Instant
@@ -440,7 +441,7 @@ private fun DatePickerField(date: LocalDate, onDateChange: (LocalDate) -> Unit) 
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text("Date", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(date.toString(), style = MaterialTheme.typography.titleMedium)
+            Text(date.formatLong(), style = MaterialTheme.typography.titleMedium)
         }
     }
     if (show) {

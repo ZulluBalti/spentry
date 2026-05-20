@@ -8,19 +8,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -61,7 +56,6 @@ fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item { HeroCard(state) }
-        item { MonthSummaryRow(state) }
         if (state.accounts.isNotEmpty()) {
             item {
                 SectionHeader("Accounts")
@@ -144,50 +138,6 @@ private fun MiniStat(label: String, value: String) {
             style = MaterialTheme.typography.labelMedium,
         )
         Text(value, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold))
-    }
-}
-
-@Composable
-private fun MonthSummaryRow(state: HomeUiState) {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        HeroSurface(
-            modifier = Modifier.weight(1f),
-            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-            cornerRadius = 18.dp,
-            contentPadding = 16.dp,
-        ) {
-            Column {
-                Text(
-                    "Income this month",
-                    color = LocalContentColor.current.copy(alpha = 0.75f),
-                    style = MaterialTheme.typography.labelMedium,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    MoneyFormatter.format(state.monthIncome),
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                )
-            }
-        }
-        HeroSurface(
-            modifier = Modifier.weight(1f),
-            containerColor = MaterialTheme.colorScheme.errorContainer,
-            cornerRadius = 18.dp,
-            contentPadding = 16.dp,
-        ) {
-            Column {
-                Text(
-                    "Spent this month",
-                    color = LocalContentColor.current.copy(alpha = 0.75f),
-                    style = MaterialTheme.typography.labelMedium,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    MoneyFormatter.format(state.monthExpense),
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                )
-            }
-        }
     }
 }
 

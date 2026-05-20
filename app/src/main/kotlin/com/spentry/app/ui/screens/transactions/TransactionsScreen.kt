@@ -58,6 +58,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.spentry.app.core.money.Money
 import com.spentry.app.core.money.toMajorString
+import com.spentry.app.core.time.formatRelative
+import com.spentry.app.core.time.today
 import com.spentry.app.domain.model.TransactionType
 import com.spentry.app.ui.components.AmountText
 import com.spentry.app.ui.components.CategoryAvatar
@@ -84,6 +86,7 @@ fun TransactionsScreen(
     val visibleRows = remember(state.rows, pendingDelete.pending) {
         state.rows.filter { it.tx.id !in pendingDelete.pending }
     }
+    val todayDate = remember { today() }
 
     Box(
         modifier = Modifier
@@ -174,7 +177,7 @@ fun TransactionsScreen(
                                         maxLines = 1,
                                     )
                                     Text(
-                                        text = "${row.tx.date} • ${row.accountName}",
+                                        text = "${row.tx.date.formatRelative(todayDate)} • ${row.accountName}",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1,

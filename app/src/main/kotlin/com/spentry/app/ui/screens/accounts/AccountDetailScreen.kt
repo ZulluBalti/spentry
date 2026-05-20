@@ -39,6 +39,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.spentry.app.core.money.Money
 import com.spentry.app.core.money.MoneyFormatter
+import com.spentry.app.core.time.formatRelative
+import com.spentry.app.core.time.today
 import com.spentry.app.domain.model.TransactionType
 import com.spentry.app.ui.components.AmountText
 import com.spentry.app.ui.components.CategoryAvatar
@@ -58,6 +60,7 @@ fun AccountDetailScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val account = state.account
+    val todayDate = androidx.compose.runtime.remember { today() }
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
@@ -113,6 +116,7 @@ fun AccountDetailScreen(
                 items(state.transactions, key = { it.tx.id }) { row ->
                     TxRow(
                         row = row,
+                        today = todayDate,
                         onClick = { onTransactionClick(row.tx.id) },
                     )
                 }
@@ -222,7 +226,7 @@ private fun StatCard(label: String, value: String, color: Color, modifier: Modif
 }
 
 @Composable
-private fun TxRow(row: AccountTxRow, onClick: () -> Unit) {
+private fun TxRow(row: AccountTxRow, today: kotlinx.datetime.LocalDate, onClick: () -> Unit) {
     Card(
         onClick = onClick,
         shape = RoundedCornerShape(18.dp),
@@ -248,7 +252,7 @@ private fun TxRow(row: AccountTxRow, onClick: () -> Unit) {
                 Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1)
                 Text(
                     text = buildString {
-                        append(row.tx.date.toString())
+                        append(row.tx.date.formatRelative(today))
                         if (!row.tx.notes.isNullOrBlank() && row.tx.type != TransactionType.TRANSFER) {
                             append(" • ")
                             append(row.tx.notes)
