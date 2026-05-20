@@ -1,0 +1,1 @@
+Offline, free, open-source expense manager.

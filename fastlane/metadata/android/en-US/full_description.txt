@@ -1,0 +1,18 @@
+Spentry is a free, open-source Android expense manager that lives entirely on your device. No accounts, no cloud sync, no ads, no trackers.
+
+Features:
+- Multiple accounts and wallets (cash, bank, card) with transfers between them
+- Customizable categories with icons and colors
+- Recurring transactions for subscriptions, salary, and rent
+- Multi-currency support with offline FX rates you control
+- Budgets (monthly or weekly per category) with progress tracking
+- Charts and reports: pie, trend lines, by category or account
+- Calendar view with daily totals
+- Search and advanced filters (date, type, account, category, tag, amount)
+- Tags and notes on transactions
+- Savings goals and debt tracking
+- Home screen widget for quick add and today's spending
+- Local JSON backup and restore, CSV import and export
+- Auto-backup to a folder of your choice (Storage Access Framework)
+
+Built with Kotlin and Jetpack Compose. 100% offline by design. Released under the MIT license.
